@@ -1,0 +1,1223 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NurseMeta AI — 교재 기반 맞춤형 메타인지 학습 시뮬레이터</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+KR:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    body {
+      font-family: 'Noto Sans KR', 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #f8fafc;
+      color: #0f172a;
+    }
+    input[type="range"] {
+      -webkit-appearance: none;
+      appearance: none;
+      height: 8px;
+      background: #e2e8f0;
+      border-radius: 999px;
+      outline: none;
+    }
+    input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 22px;
+      height: 22px;
+      border-radius: 50%;
+      background: #0d9488;
+      cursor: pointer;
+      border: 3px solid #ffffff;
+      box-shadow: 0 2px 6px rgba(13, 148, 136, 0.4);
+      transition: transform 0.15s ease;
+    }
+    input[type="range"]::-webkit-slider-thumb:hover {
+      transform: scale(1.12);
+    }
+    .fade-in {
+      animation: fadeIn 0.35s ease-out forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="min-h-screen flex flex-col antialiased selection:bg-teal-100 selection:text-teal-900">
+
+  <!-- 상단 헤더 & 3단계 프로그레스 스텝바 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-30 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div class="flex items-start sm:items-center gap-3">
+          <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-teal-600 to-indigo-600 text-white flex items-center justify-center shrink-0 shadow-md shadow-teal-600/20">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-6 h-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M9.663 17h4.673M12 3v1m6.364 1.636l-.707.707M21 12h-1M4 12H3m3.343-5.657l-.707-.707m2.828 9.9a5 5 0 117.072 0l-.548.547A3.374 3.374 0 0014 18.469V19a2 2 0 11-4 0v-.531c0-.895-.356-1.754-.988-2.386l-.548-.547z" />
+            </svg>
+          </div>
+          <div>
+            <div class="flex items-center gap-2 flex-wrap">
+              <h1 class="text-lg sm:text-xl font-extrabold text-slate-900 tracking-tight">NurseMeta AI — 교재 기반 맞춤형 메타인지 학습 시뮬레이터</h1>
+              <span id="header-topic-badge" class="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-teal-50 text-teal-700 border border-teal-200">
+                현재 교재: 근육의 구조와 기능
+              </span>
+            </div>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">전공 교재 핵심 개념·기전 자동 분석 기반 메타인지 진단 → 수준별 인출 퀴즈 → 교차 오답 교정</p>
+          </div>
+        </div>
+
+        <!-- 시연용 자동 응답 & 초기화 -->
+        <div class="flex items-center gap-2 self-end md:self-auto">
+          <button id="btn-demo-fill" type="button" class="px-3.5 py-2 text-xs font-bold rounded-xl bg-amber-50 text-amber-800 border border-amber-300 hover:bg-amber-100 transition flex items-center gap-1.5 shadow-sm">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4 text-amber-600" viewBox="0 0 20 20" fill="currentColor">
+              <path fill-rule="evenodd" d="M11.3 1.046A1 1 0 0112 2v5h4a1 1 0 01.82 1.573l-7 10A1 1 0 018 18v-5H4a1 1 0 01-.82-1.573l7-10a1 1 0 011.12-.38z" clip-rule="evenodd" />
+            </svg>
+            시연용 자동 응답
+          </button>
+          <button id="btn-reset-all" type="button" class="px-3 py-2 text-xs font-semibold rounded-xl bg-slate-100 text-slate-600 border border-slate-200 hover:bg-slate-200 transition">
+            초기화
+          </button>
+        </div>
+      </div>
+
+      <!-- 3단계 프로그레스 스텝바 -->
+      <nav aria-label="학습 단계" class="mt-4 pt-3.5 border-t border-slate-100">
+        <ol class="grid grid-cols-3 gap-2 sm:gap-4">
+          <li>
+            <button type="button" data-step-nav="1" class="step-nav-btn w-full text-left p-2.5 sm:p-3 rounded-xl border transition flex items-center gap-2.5">
+              <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0">1</span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">STAGE 01</div>
+                <div class="text-xs sm:text-sm font-bold truncate">교재 입력 & 개념 진단</div>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-step-nav="2" class="step-nav-btn w-full text-left p-2.5 sm:p-3 rounded-xl border transition flex items-center gap-2.5">
+              <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0">2</span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">STAGE 02</div>
+                <div class="text-xs sm:text-sm font-bold truncate">수준별 퀴즈 & AI 오답 노트</div>
+              </div>
+            </button>
+          </li>
+          <li>
+            <button type="button" data-step-nav="3" class="step-nav-btn w-full text-left p-2.5 sm:p-3 rounded-xl border transition flex items-center gap-2.5">
+              <span class="step-badge w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0">3</span>
+              <div class="min-w-0">
+                <div class="text-[11px] font-semibold uppercase tracking-wider opacity-75">STAGE 03</div>
+                <div class="text-xs sm:text-sm font-bold truncate">사후 재측정 & 성찰</div>
+              </div>
+            </button>
+          </li>
+        </ol>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 인라인 토스트 알림 -->
+  <div id="toast-banner" class="hidden fixed bottom-5 right-5 z-50 max-w-md bg-slate-900 text-white px-4 py-3 rounded-xl shadow-xl border border-slate-700 text-xs sm:text-sm flex items-center gap-2.5 fade-in">
+    <span id="toast-icon" class="text-teal-400 font-bold">●</span>
+    <span id="toast-message">알림</span>
+  </div>
+
+  <!-- 메인 콘텐츠 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 sm:px-6 py-6 sm:py-8">
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 1: 전공 교재 입력 및 개념 맞춤형 사전 메타인지 진단             -->
+    <!-- ===================================================================== -->
+    <section id="stage-1" class="fade-in space-y-6">
+
+      <!-- [1-A] 전공 교재 본문 입력 패널 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+          <div>
+            <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 mb-1">STEP 1-A · 전공 교재 본문 입력</span>
+            <h2 class="text-lg sm:text-xl font-bold text-slate-900">공부할 간호학 교재 내용을 입력하거나 샘플을 선택하세요</h2>
+            <p class="text-xs sm:text-sm text-slate-500 mt-0.5">AI가 교재 속 <strong>핵심 용어, 대조 개념, 기전 흐름(인과 과정)</strong>을 실시간 추출하여 개념별 맞춤형 진단 문항을 생성합니다.</p>
+          </div>
+
+          <!-- 빠른 샘플 불러오기 버튼 2개 -->
+          <div class="flex flex-wrap items-center gap-2 shrink-0">
+            <button id="btn-sample-muscle" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border transition bg-teal-600 text-white border-teal-600 shadow-sm">
+              샘플1: 근육의 구조와 기능 (기본)
+            </button>
+            <button id="btn-sample-hf" type="button" class="px-3 py-2 rounded-xl text-xs font-bold border transition bg-white text-slate-700 border-slate-300 hover:bg-slate-50">
+              샘플2: 좌심부전과 우심부전 병태생리
+            </button>
+          </div>
+        </div>
+
+        <div class="mt-4">
+          <div class="flex items-center justify-between mb-1.5">
+            <label for="textbook-input" class="text-xs font-bold text-slate-700">전공 교재 본문 텍스트 (직접 붙여넣기 및 수정 가능)</label>
+            <span id="textbook-char-count" class="text-[11px] text-slate-400 font-medium">0자 입력됨</span>
+          </div>
+          <textarea id="textbook-input" rows="7" placeholder="예: 호흡기계 가스교환 기전, 신장 사구체 여과 과정, 또는 해부생리학/성인간호학 교재 내용을 자유롭게 붙여넣으세요..." class="w-full rounded-xl border border-slate-300 bg-slate-50/50 p-3.5 text-xs sm:text-sm text-slate-800 leading-relaxed focus:bg-white focus:outline-none focus:ring-2 focus:ring-teal-500 transition"></textarea>
+        </div>
+
+        <div class="mt-3.5 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p class="text-[11px] text-slate-500">
+            💡 팁: <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">-></code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">~에 의해</code>, <code class="bg-slate-100 px-1.5 py-0.5 rounded text-slate-700">~로 이어져</code> 등 과정이 담긴 문장을 넣으면 AI가 기전 흐름 진단 문항을 자동 구성합니다.
+          </p>
+          <button id="btn-analyze-textbook" type="button" class="w-full sm:w-auto shrink-0 px-5 py-2.5 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white font-bold text-xs sm:text-sm shadow-sm transition flex items-center justify-center gap-2">
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19.428 15.428a2 2 0 00-1.022-.547l-2.387-.477a6 6 0 00-3.86.517l-.318.158a6 6 0 01-3.86.517L6.05 15.21a2 2 0 00-1.806.547M8 4h8l-1 1v5.172a2 2 0 00.586 1.414l5 5c1.26 1.26.367 3.414-1.415 3.414H4.828c-1.782 0-2.674-2.154-1.414-3.414l5-5A2 2 0 009 10.172V5L8 4z" />
+            </svg>
+            <span>AI 교재 분석 및 진단 문항 생성</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- [1-B] AI 추출 핵심 개념 태그 & 맞춤형 메타인지 진단 설문 -->
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-7 shadow-sm">
+        <div class="pb-4 border-b border-slate-100">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-teal-50 text-teal-700">STEP 1-B · 개념 맞춤형 사전 메타인지 진단</span>
+            <span id="analysis-mode-badge" class="text-xs font-semibold text-indigo-700 bg-indigo-50 px-2.5 py-1 rounded-full border border-indigo-100">
+              AI 개념 및 기전 흐름 추출 완료
+            </span>
+          </div>
+          <h2 class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5">교재에서 추출된 핵심 개념별 설명 가능 여부 자가 점검</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">단순히 "눈에 익는다"가 아니라, <strong>교재를 덮고 백지에 논리적으로 설명할 수 있는지</strong>를 기준으로 체크하세요.</p>
+
+          <!-- AI 추출 핵심 개념 태그 영역 -->
+          <div class="mt-4 p-3.5 rounded-xl bg-slate-50 border border-slate-200">
+            <div class="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2">AI Extracted Key Concepts & Pathways · 추출된 핵심 개념</div>
+            <div id="extracted-concept-tags" class="flex flex-wrap gap-2"></div>
+          </div>
+        </div>
+
+        <!-- 개념 맞춤형 5개 리커트 문항 렌더링 영역 -->
+        <div id="survey-questions-container" class="mt-6 space-y-4"></div>
+
+        <!-- 사전 예상 정답률 슬라이더 -->
+        <div class="mt-7 p-5 rounded-2xl bg-gradient-to-r from-teal-50/70 to-indigo-50/60 border border-teal-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold text-teal-800 uppercase tracking-wide">Calibration Baseline · 사전 자기 예측</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">이 교재 내용으로 지금 바로 시험을 본다면 몇 % 정도 맞힐 수 있을 것 같나요?</h3>
+              <p class="text-xs text-slate-600 mt-0.5">방금 읽은 교재의 익숙함에 기반해 예상되는 본인의 실제 시험 정답률을 선택하세요.</p>
+            </div>
+            <div class="shrink-0 bg-white px-4 py-2 rounded-xl border border-teal-300 shadow-sm text-center">
+              <span class="text-[11px] text-slate-500 block font-semibold">사전 예상 정답률</span>
+              <span id="pre-confidence-display" class="text-2xl font-extrabold text-teal-600">80%</span>
+            </div>
+          </div>
+          <input id="pre-confidence-slider" type="range" min="0" max="100" step="5" value="80" class="w-full mt-2" />
+          <div class="flex justify-between text-[11px] text-slate-500 font-medium mt-1.5">
+            <span>0% (전혀 모름)</span>
+            <span>25% (용어만 낯익음)</span>
+            <span>50% (절반 정도 인출)</span>
+            <span>75% (대부분 안다고 느낌)</span>
+            <span>100% (완벽 설명 가능)</span>
+          </div>
+        </div>
+
+        <!-- 진단 제출 버튼 -->
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p id="stage1-validation-msg" class="text-xs text-rose-600 font-bold hidden">※ 5개의 개념 맞춤형 진단 문항에 모두 응답해 주세요.</p>
+          <button id="btn-submit-stage1" type="button" class="w-full sm:w-auto sm:ml-auto px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-2">
+            <span>진단 결과 분석 및 2단계 문제 생성하기</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <!-- [1-C] 사전 진단 결과 리포트 카드 -->
+      <div id="stage1-result-card" class="hidden bg-white rounded-2xl border-2 border-teal-500 p-6 sm:p-7 shadow-lg fade-in">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+          <div>
+            <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">AI Concept-Level Metacognition Report</span>
+            <div class="flex items-center gap-3 mt-1 flex-wrap">
+              <h3 id="diag-tier-title" class="text-xl sm:text-2xl font-extrabold text-slate-900">저메타인지 · 익숙함 착각 위험군</h3>
+              <span id="diag-score-badge" class="px-3 py-1 rounded-full text-sm font-bold bg-amber-100 text-amber-800">총점 10 / 25점</span>
+            </div>
+          </div>
+          <div class="bg-slate-50 px-4 py-3 rounded-xl border border-slate-200 text-right shrink-0">
+            <div class="text-xs text-slate-500 font-medium">사전 예상 정답률</div>
+            <div id="diag-predicted-val" class="text-xl font-extrabold text-slate-800">80%</div>
+          </div>
+        </div>
+
+        <div class="mt-5 grid grid-cols-1 md:grid-cols-3 gap-5">
+          <div class="md:col-span-2 space-y-3">
+            <p id="diag-description" class="text-sm text-slate-700 leading-relaxed"></p>
+            <div class="p-4 rounded-xl bg-teal-50/80 border border-teal-200">
+              <div class="text-xs font-extrabold text-teal-900 mb-1">🎯 AI 맞춤형 2단계 인출 처방</div>
+              <p id="diag-prescription" class="text-xs sm:text-sm text-teal-950 font-medium"></p>
+            </div>
+          </div>
+
+          <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+            <div>
+              <div class="text-xs font-extrabold text-slate-600 mb-2.5">개념별 자기평가 점수 요약</div>
+              <ul id="diag-subscores" class="space-y-2 text-xs text-slate-700"></ul>
+            </div>
+            <div class="mt-4 pt-3 border-t border-slate-200">
+              <label for="override-tier-select" class="block text-[11px] font-semibold text-slate-500 mb-1">배정 난이도 (시연용 수동 전환 가능)</label>
+              <select id="override-tier-select" class="w-full text-xs font-semibold rounded-lg border-slate-300 bg-white px-2.5 py-1.5 text-slate-800 border focus:outline-none focus:ring-2 focus:ring-teal-500">
+                <option value="low">저메타인지군 (핵심 용어·인과 순서 인출형)</option>
+                <option value="mid">중메타인지군 (기전 비교·단계별 적용형)</option>
+                <option value="high">고메타인지군 (임상 사례·병태생리 추론형)</option>
+              </select>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex justify-end">
+          <button id="btn-go-stage2" type="button" class="w-full sm:w-auto px-6 py-3.5 rounded-xl bg-slate-900 hover:bg-slate-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>2단계: 수준별 인출 퀴즈 시작하기 (4문항)</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 2: 수준별 인출 퀴즈 & 확신도 기반 AI 메타인지 오답 노트         -->
+    <!-- ===================================================================== -->
+    <section id="stage-2" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span class="px-2.5 py-1 rounded-md text-xs font-bold bg-teal-50 text-teal-700">2단계 · 수준별 인출 퀴즈</span>
+            <span id="stage2-tier-badge" class="px-2.5 py-1 rounded-md text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">저메타인지군 맞춤형</span>
+          </div>
+          <h2 id="stage2-quiz-title" class="text-lg sm:text-xl font-bold text-slate-900 mt-1.5">교재 기반 인출 퀴즈 & 정답 확신도 체크</h2>
+          <p class="text-xs sm:text-sm text-slate-600 mt-1">
+            각 문항의 답과 함께 <strong class="text-teal-700">나의 정답 확신도</strong>를 반드시 선택하세요. 1단계에서 "설명할 수 있다"고 평가한 개념과 실제 점수를 교차 검증합니다.
+          </p>
+        </div>
+        <div class="bg-amber-50 border border-amber-200 rounded-xl px-4 py-3 shrink-0">
+          <div class="text-[11px] font-bold text-amber-800">1단계 사전 예상 정답률</div>
+          <div id="stage2-pre-pred" class="text-lg font-extrabold text-amber-900">80%</div>
+        </div>
+      </div>
+
+      <!-- 4문항 퀴즈 렌더링 영역 -->
+      <div id="quiz-questions-container" class="space-y-5"></div>
+
+      <!-- 퀴즈 제출 버튼 -->
+      <div id="quiz-submit-bar" class="bg-white rounded-2xl border border-slate-200 p-5 flex flex-col sm:flex-row items-center justify-between gap-3 shadow-sm">
+        <p id="stage2-validation-msg" class="text-xs text-rose-600 font-bold hidden">※ 모든 문항(4문항)의 '정답 선택'과 '나의 정답 확신도' 라디오 버튼을 모두 체크해 주세요.</p>
+        <button id="btn-submit-stage2" type="button" class="w-full sm:w-auto sm:ml-auto px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md shadow-teal-600/20 transition flex items-center justify-center gap-2">
+          <span>답안 제출 및 AI 오답 노트 생성</span>
+          <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- AI 메타인지 오답 노트 & 캘리브레이션 리포트 -->
+      <div id="stage2-feedback-section" class="hidden space-y-6 fade-in">
+        <!-- 캘리브레이션 요약 카드 -->
+        <div class="bg-white rounded-2xl border-2 border-slate-800 p-6 sm:p-7 shadow-lg">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-5 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">Metacognitive Calibration & Cross-Check</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-1">메타인지 캘리브레이션(Calibration) 및 개념 교차 분석</h3>
+            </div>
+            <div id="calibration-status-pill" class="px-4 py-2 rounded-xl text-sm font-extrabold bg-rose-100 text-rose-800 border border-rose-200 self-start md:self-auto">
+              과대평가 착각 경고
+            </div>
+          </div>
+
+          <!-- 핵심 지표 3카드 -->
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mt-5">
+            <div class="p-4 rounded-xl bg-slate-50 border border-slate-200">
+              <div class="text-xs font-semibold text-slate-500">1단계 사전 예상 정답률</div>
+              <div id="cal-pre-score" class="text-2xl font-extrabold text-slate-800 mt-1">80%</div>
+              <div class="text-[11px] text-slate-400 mt-1">교재 읽은 직후 주관적 예측</div>
+            </div>
+            <div class="p-4 rounded-xl bg-teal-50 border border-teal-200">
+              <div class="text-xs font-semibold text-teal-700">2단계 실제 퀴즈 정답률</div>
+              <div id="cal-actual-score" class="text-2xl font-extrabold text-teal-700 mt-1">25%</div>
+              <div id="cal-correct-count" class="text-[11px] text-teal-600 mt-1">4문항 중 1문항 정답</div>
+            </div>
+            <div id="cal-gap-card" class="p-4 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-xs font-semibold text-rose-700">메타인지 오차 (Calibration Gap)</div>
+              <div id="cal-gap-value" class="text-2xl font-extrabold text-rose-700 mt-1">-55%p</div>
+              <div id="cal-gap-desc" class="text-[11px] text-rose-600 mt-1">실제 실력보다 과대평가함</div>
+            </div>
+          </div>
+
+          <!-- 위험 착각 & 개념 불일치 요약 배너 -->
+          <div class="mt-4 grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <div class="p-3 rounded-xl bg-rose-50 border border-rose-200">
+              <div class="text-xs font-extrabold text-rose-800">🚨 위험 착각 문항</div>
+              <div class="text-[11px] text-rose-600">100% 확신 + 오답</div>
+              <div id="quad-illusion-count" class="text-xl font-extrabold text-rose-700 mt-1">0문항</div>
+            </div>
+            <div class="p-3 rounded-xl bg-indigo-50 border border-indigo-200">
+              <div class="text-xs font-extrabold text-indigo-800">⚠️ 설명 착각 포착</div>
+              <div class="text-[11px] text-indigo-600">1단계 고평가(4~5점) + 오답</div>
+              <div id="quad-mismatch-count" class="text-xl font-extrabold text-indigo-700 mt-1">0문항</div>
+            </div>
+            <div class="p-3 rounded-xl bg-amber-50 border border-amber-200">
+              <div class="text-xs font-extrabold text-amber-800">🎲 요행 정답</div>
+              <div class="text-[11px] text-amber-600">확신 낮음 + 정답</div>
+              <div id="quad-lucky-count" class="text-xl font-extrabold text-amber-700 mt-1">0문항</div>
+            </div>
+            <div class="p-3 rounded-xl bg-emerald-50 border border-emerald-200">
+              <div class="text-xs font-extrabold text-emerald-800">✅ 메타인지 일치</div>
+              <div class="text-[11px] text-emerald-600">100% 확신 + 정답</div>
+              <div id="quad-mastered-count" class="text-xl font-extrabold text-emerald-700 mt-1">0문항</div>
+            </div>
+          </div>
+
+          <div id="cal-ai-coach-msg" class="mt-5 p-4 rounded-xl bg-slate-900 text-slate-100 text-xs sm:text-sm leading-relaxed"></div>
+        </div>
+
+        <!-- 문항별 AI 메타인지 오답 노트 카드 리스트 -->
+        <div class="space-y-4">
+          <div class="flex items-center justify-between flex-wrap gap-2">
+            <h3 class="text-lg font-extrabold text-slate-900">📝 문항별 AI 메타인지 오답 노트 & 핵심 기전 도식</h3>
+            <span class="text-xs text-slate-500">각 문항의 인과관계 화살표를 백지에 직접 써보며 복습하세요</span>
+          </div>
+          <div id="error-notes-container" class="space-y-4"></div>
+        </div>
+
+        <!-- 3단계 이동 배너 -->
+        <div class="bg-gradient-to-r from-slate-900 to-teal-950 text-white rounded-2xl p-6 flex flex-col sm:flex-row items-center justify-between gap-4 shadow-lg">
+          <div>
+            <div class="text-xs font-bold text-teal-300 uppercase">Step 3 · Post-Study Metacognitive Recalibration</div>
+            <h4 class="text-lg font-bold mt-0.5">AI 오답 노트로 착각 구간을 교정했나요? 사후 메타인지 변화를 측정해 봅시다!</h4>
+            <p class="text-xs text-slate-300 mt-1">학습 후 예상 정답률을 재입력하고 2문항 미니 검증 퀴즈를 풀어 메타인지 오차가 줄어들었는지 확인합니다.</p>
+          </div>
+          <button id="btn-go-stage3" type="button" class="w-full sm:w-auto shrink-0 px-6 py-3.5 rounded-xl bg-teal-400 hover:bg-teal-300 text-slate-950 font-extrabold text-sm shadow-md transition flex items-center justify-center gap-2">
+            <span>3단계: 사후 재측정 & 성찰하기</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M13 7l5 5m0 0l-5 5m5-5H6" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- STAGE 3: 사후 메타인지 재측정 & 성찰 리포트                           -->
+    <!-- ===================================================================== -->
+    <section id="stage-3" class="hidden fade-in space-y-6">
+      <div class="bg-white rounded-2xl border border-slate-200 p-6 sm:p-7 shadow-sm">
+        <span class="inline-block px-2.5 py-1 rounded-md text-xs font-bold bg-teal-50 text-teal-700 mb-1.5">3단계 · 사후 메타인지 재측정 & 성찰</span>
+        <h2 class="text-xl font-bold text-slate-900">오답 학습 후 이해도 재점검 및 미니 검증 퀴즈</h2>
+        <p class="text-sm text-slate-600 mt-1">AI 오답 노트의 기전 도식으로 학습한 뒤, 현재 본인의 이해도를 객관적으로 재예측하고 검증 퀴즈를 풀어보세요.</p>
+
+        <!-- 사후 예상 정답률 슬라이더 -->
+        <div class="mt-6 p-5 rounded-2xl bg-teal-50/70 border border-teal-200">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
+            <div>
+              <span class="text-xs font-bold text-teal-800 uppercase">Post-Study Prediction</span>
+              <h3 class="text-base font-bold text-slate-900 mt-0.5">오답 노트로 공부한 지금, 이 교재 내용의 학습 후 예상 정답률은 몇 %인가요?</h3>
+              <p class="text-xs text-slate-600 mt-0.5">막연한 느낌이 아니라, 인과관계 흐름을 스스로 설명할 수 있는 수준으로 예측해 보세요.</p>
+            </div>
+            <div class="shrink-0 bg-white px-4 py-2 rounded-xl border border-teal-300 shadow-sm text-center">
+              <span class="text-[11px] text-slate-500 block font-semibold">학습 후 예상 정답률</span>
+              <span id="post-confidence-display" class="text-2xl font-extrabold text-teal-700">85%</span>
+            </div>
+          </div>
+          <input id="post-confidence-slider" type="range" min="0" max="100" step="5" value="85" class="w-full mt-2" />
+        </div>
+
+        <!-- 2문항 미니 검증 퀴즈 (정답 + 확신도 체크) -->
+        <div class="mt-7">
+          <h3 class="text-base font-bold text-slate-900 mb-3 flex items-center gap-2">
+            <span class="w-6 h-6 rounded-full bg-indigo-600 text-white text-xs flex items-center justify-center font-bold">✓</span>
+            <span>핵심 기전 교정 확인 미니 검증 퀴즈 (2문항 · 확신도 포함)</span>
+          </h3>
+          <div id="retest-questions-container" class="space-y-4"></div>
+        </div>
+
+        <!-- 2문항 성찰 질문 입력 -->
+        <div class="mt-7 pt-6 border-t border-slate-200 space-y-4">
+          <h3 class="text-base font-bold text-slate-900">✍️ 사후 자기 성찰 기록</h3>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label for="reflection-illusion" class="block text-xs font-bold text-slate-700 mb-1.5">
+                1. 오늘 착각하고 있었음을 깨달은 핵심 개념과 기전은 무엇인가요?
+              </label>
+              <textarea id="reflection-illusion" rows="3" placeholder="예: 근절 수축 시 A대 길이는 변하지 않고 I대와 H대만 짧아진다는 점과, 칼슘 이온이 트로포닌에 결합해야 트로포미오신이 이동한다는 순서를 헷갈리고 있었다." class="w-full rounded-xl border border-slate-300 p-3 text-xs sm:text-sm focus:outline-none focus:ring-2 focus:ring-teal-500"></textarea>
+            </div>
+            <div class="bg-slate-50 p-4 rounded-xl border border-slate-200 flex flex-col justify-between">
+              <div>
+                <label for="reflection-ratio-slider" class="block text-xs font-bold text-slate-700 mb-1">
+                  2. 앞으로 전공 서적 읽기와 백지 인출 복습 비율 계획
+                </label>
+                <p class="text-[11px] text-slate-500 mb-3">백지 인출 비중을 50% 이상 확보해야 시험 직전 익숙함의 착각을 막을 수 있습니다.</p>
+                <input id="reflection-ratio-slider" type="range" min="10" max="90" step="10" value="60" class="w-full" />
+              </div>
+              <div class="mt-3 flex items-center justify-between text-xs font-extrabold">
+                <span id="ratio-read-label" class="text-slate-600">📖 전공 서적 읽기: 40%</span>
+                <span id="ratio-retrieval-label" class="text-teal-700">🧠 백지 인출 복습: 60%</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="mt-6 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <p id="stage3-validation-msg" class="text-xs text-rose-600 font-bold hidden">※ 미니 검증 퀴즈 2문항의 답안과 확신도를 모두 선택해 주세요.</p>
+          <button id="btn-submit-stage3" type="button" class="w-full sm:w-auto sm:ml-auto px-6 py-3.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-sm shadow-md shadow-teal-600/20 transition">
+            최종 메타인지 변화 리포트 확인
+          </button>
+        </div>
+      </div>
+
+      <!-- 최종 Before vs After 메타인지 변화 리포트 -->
+      <div id="stage3-final-dashboard" class="hidden space-y-6 fade-in">
+        <div class="bg-white rounded-2xl border-2 border-teal-600 p-6 sm:p-7 shadow-lg">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-100">
+            <div>
+              <span class="text-xs font-bold text-teal-600 uppercase tracking-wider">Before vs After Metacognitive Calibration Chart</span>
+              <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 mt-0.5">학습 전(Before) vs 학습 후(After) 메타인지 오차 감소 시각화</h3>
+            </div>
+            <span id="final-improvement-badge" class="px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 self-start sm:self-auto">
+              메타인지 오차 감소 달성!
+            </span>
+          </div>
+
+          <!-- Before vs After 막대 비교 차트 -->
+          <div class="mt-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Before -->
+            <div class="p-5 rounded-2xl bg-slate-50 border border-slate-200">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold text-slate-600 uppercase">BEFORE · 오답 학습 전</span>
+                <span id="before-gap-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-rose-100 text-rose-700">오차 -55%p</span>
+              </div>
+              <div class="space-y-3.5">
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-slate-600">사전 예상 정답률</span>
+                    <span id="bar-before-pred-txt" class="text-slate-800">80%</span>
+                  </div>
+                  <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="bar-before-pred" class="h-full bg-slate-500 rounded-full transition-all duration-500" style="width: 80%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-rose-700">실제 퀴즈 정답률</span>
+                    <span id="bar-before-act-txt" class="text-rose-700">25%</span>
+                  </div>
+                  <div class="w-full h-4 bg-slate-200 rounded-full overflow-hidden">
+                    <div id="bar-before-act" class="h-full bg-rose-500 rounded-full transition-all duration-500" style="width: 25%"></div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-slate-500 mt-3.5">교재 내용의 익숙함 때문에 실제 인출 능력보다 높게 과대평가한 상태</p>
+            </div>
+
+            <!-- After -->
+            <div class="p-5 rounded-2xl bg-teal-50/60 border border-teal-200">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold text-teal-800 uppercase">AFTER · AI 오답 노트 학습 후</span>
+                <span id="after-gap-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">오차 +15%p</span>
+              </div>
+              <div class="space-y-3.5">
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-slate-700">학습 후 예상 정답률</span>
+                    <span id="bar-after-pred-txt" class="text-slate-900">85%</span>
+                  </div>
+                  <div class="w-full h-4 bg-teal-100 rounded-full overflow-hidden">
+                    <div id="bar-after-pred" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 85%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-teal-800">미니 검증 퀴즈 실제 정답률</span>
+                    <span id="bar-after-act-txt" class="text-teal-800">100%</span>
+                  </div>
+                  <div class="w-full h-4 bg-teal-100 rounded-full overflow-hidden">
+                    <div id="bar-after-act" class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 100%"></div>
+                  </div>
+                </div>
+              </div>
+              <p class="text-xs text-teal-900 mt-3.5 font-medium">내가 아는 것과 모르는 것을 정확히 조율(Calibrate)한 현실적 자기인식 도달</p>
+            </div>
+          </div>
+
+          <!-- 과제/포트폴리오 제출용 학습 산출물 리포트 복사 패널 -->
+          <div class="mt-6 bg-slate-900 text-slate-100 rounded-2xl p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+            <div>
+              <div class="text-xs font-bold text-teal-400">과제 · 포트폴리오 제출용 학습 산출물 리포트</div>
+              <p class="text-xs text-slate-300 mt-0.5">교재 분석 주제, 사전/사후 메타인지 오차 변화, 자기 성찰 내용을 정리한 텍스트를 클립보드에 복사합니다.</p>
+            </div>
+            <button id="btn-copy-report" type="button" class="shrink-0 px-4 py-3 rounded-xl bg-teal-500 hover:bg-teal-400 text-slate-950 font-extrabold text-xs transition flex items-center justify-center gap-1.5 shadow-md">
+              <svg xmlns="http://www.w3.org/2000/svg" class="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M8 5H6a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2v-1M8 5a2 2 0 002 2h2a2 2 0 002-2M8 5a2 2 0 012-2h2a2 2 0 012 2m0 0h2a2 2 0 012 2v3m2 4H10m0 0l3-3m-3 3l3 3" />
+              </svg>
+              <span>학습 산출물 리포트 텍스트 복사</span>
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-5 mt-12">
+    <div class="max-w-5xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs text-slate-500">
+      <span>NurseMeta AI · 간호학과 전공 교재 기반 맞춤형 메타인지 학습 시뮬레이터</span>
+      <span>기반 원리: Fluency Illusion 극복 · Metacognitive Calibration · Retrieval Practice</span>
+    </div>
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 내장 샘플 교재 본문 데이터 (기본: 근육의 구조와 기능 / 샘플2: 심부전)
+    // =========================================================================
+    const SAMPLE_TEXTBOOKS = {
+      muscle: {
+        id: 'muscle',
+        title: '근육의 구조와 기능',
+        content: `[근육조직의 분류와 특성]
+인체의 근육조직은 구조와 기능에 따라 골격근, 심근, 평활근으로 구분된다. 골격근은 다핵성 원통형 세포로 가로무늬(횡문)가 뚜렷하며 체성신경의 지배를 받는 수의근이다. 심근은 가로무늬가 있으나 단일 핵을 가지며 개재반(Intercalated disc)으로 연결된 불수의근이다. 평활근은 가로무늬가 없는 방추형 단핵 세포로 자율신경의 지배를 받는 불수의근이며 위장관과 혈관 벽을 구성한다.
+
+[근원섬유와 근절(Sarcomere)의 구조]
+골격근 섬유 내의 근원섬유는 수축의 기본 기능적 단위인 근절(Sarcomere)이 반복 배열된 형태이다. 근절은 Z선과 Z선 사이를 말하며, 굵은 마이오신(Myosin) 필라멘트가 위치한 어두운 A대와 가는 액틴(Actin) 필라멘트만 존재하는 밝은 I대로 나뉜다. 근수축 시 액틴 필라멘트가 마이오신 사이로 미끄러져 들어가면서 Z선 간격과 I대, H대의 길이는 짧아지지만, 마이오신 길이인 A대의 길이는 변하지 않는다.
+
+[근수축 활주설(Sliding Filament Theory)의 기전 과정]
+1) 운동신경 자극이 축삭말단에 도달 -> 신경근접합부에서 신경전달물질인 아세틸콜린(ACh) 분비 -> 근세포막(근초) 탈분극 발생
+2) 활동전위가 T세관(횡행세관)을 따라 전달 -> 근형질세망(Sarcoplasmic Reticulum)에서 칼슘 이온(Ca2+) 대량 방출
+3) 방출된 칼슘 이온(Ca2+)이 액틴 필라멘트의 트로포닌(Troponin)과 결합 -> 트로포미오신(Tropomyosin)이 이동하여 액틴의 결합 부위 노출
+4) 마이오신 머리가 액틴과 결합(교차다리 형성)하고 ATP를 분해하여 액틴 필라멘트를 근절 중앙으로 끌어당김(활주)
+5) 이완 시에는 ATP를 소모하는 칼슘 펌프의 능동수송을 통해 Ca2+이 근형질세망으로 재흡수되면서 트로포미오신이 다시 결합 부위를 덮는다.
+
+[등장성 수축과 등척성 수축의 차이 및 임상적 의의]
+등장성 수축(Isotonic contraction)은 근육의 장력은 일정하게 유지되면서 근육의 길이가 짧아지거나 길어져 관절의 움직임을 만드는 수축(예: 아령 들기, 보행)이다. 반면 등척성 수축(Isometric contraction)은 관절 각도나 근육의 길이는 변하지 않으면서 근육 내 장력만 증가하는 수축(예: 벽 밀기, 대퇴사두근 힘주기)이다. 임상적으로 골절로 인해 석고붕대(Cast)를 적용하여 관절 움직임이 제한된 부동 환자에게는 근위축을 예방하기 위해 등척성 운동을 교육해야 한다.`
+      },
+      hf: {
+        id: 'hf',
+        title: '좌심부전과 우심부전 병태생리',
+        content: `[좌심부전과 우심부전의 병태생리 및 임상증상]
+심부전(Heart Failure)은 심장이 신체 조직의 대사 요구에 필요한 충분한 혈액을 박출하지 못하는 상태이다. 좌심부전은 좌심실의 수축력 저하로 인해 혈액이 좌심방과 폐정맥으로 역류하여 폐울혈(Pulmonary congestion)을 유발한다. 이로 인해 호흡곤란, 기좌호흡(Orthopnea), 발작성 야간 호흡곤란(PND), 분홍색 거품 섞인 객담 및 폐 청진 시 수포음(Crackles)이 나타난다. 반면 우심부전은 우심실 부전으로 전신 정맥계에 혈액이 정체되는 전신울혈을 초래하며, 경정맥 팽대(JVD), 간비대, 복수, 양측 하지의 함요부종(Pitting edema) 및 체중 증가가 특징적이다.
+
+[보상기전과 약물 간호]
+심박출량이 감소하면 신장 혈류가 줄어 레닌-안지오텐신-알도스테론계(RAAS)가 활성화된다. 그 결과 안지오텐신 II에 의한 혈관 수축과 알도스테론에 의한 나트륨(Na+)·수분 재흡수가 일어나 순환 혈액량(전부하)이 증가하여 심부전을 악화시킨다. 강심제인 디곡신(Digoxin)은 심근 수축력을 높이지만, 루프 이뇨제(Furosemide) 병용으로 저칼륨혈증이 발생하면 디곡신 독성(오심, 황시증, 서맥) 위험이 급증하므로 투여 전 반드시 1분간 심첨맥박을 측정해 60회 미만이면 보류한다.`
+      }
+    };
+
+    // =========================================================================
+    // 2. 교재별 사전 진단 설문 & 수준별 퀴즈/재테스트 데이터베이스
+    // =========================================================================
+    const PRESET_MODULES = {
+      muscle: {
+        conceptTags: [
+          { tag: '#근육조직 3종 비교(골격근·심근·평활근)', type: '개념 정의' },
+          { tag: '#근절(Sarcomere)과 A대·I대 길이 변화', type: '구조 이해' },
+          { tag: '#근수축 활주설(ACh → Ca2+ → 트로포닌 → ATP)', type: '기전 흐름' },
+          { tag: '#등장성 vs 등척성 수축 및 석고붕대 간호', type: '임상 적용' }
+        ],
+        surveyItems: [
+          {
+            id: 'q1',
+            conceptKey: 'C_TYPE',
+            category: '개념 정의',
+            text: '[개념 정의] 골격근, 심근, 평활근의 구조적 차이(가로무늬·핵의 개수·수의성 여부)를 표를 보지 않고 확실하게 설명할 수 있다.',
+            reverse: false
+          },
+          {
+            id: 'q2',
+            conceptKey: 'C_SARCOMERE',
+            category: '구조 이해',
+            text: '[구조 이해] 근절(Sarcomere)을 구성하는 액틴, 마이오신, Z선, A대, I대의 위치와 근수축 시 길이 변화를 명확히 구분해 설명할 수 있다.',
+            reverse: false
+          },
+          {
+            id: 'q3',
+            conceptKey: 'C_SLIDING',
+            category: '기전 흐름',
+            text: '[기전 흐름] 운동신경 자극 후 아세틸콜린 분비부터 칼슘 이온 방출, 트로포닌 결합, 액틴-마이오신 활주까지 이어지는 근수축 과정의 순서를 끊김 없이 설명할 수 있다.',
+            reverse: false
+          },
+          {
+            id: 'q4',
+            conceptKey: 'C_CONTRACTION',
+            category: '임상 적용',
+            text: '[임상 적용] 등장성 수축과 등척성 수축의 기전 차이를 이해하고, 석고붕대(Cast) 환자 간호 등 임상 사례에 연결해 설명할 수 있다.',
+            reverse: false
+          },
+          {
+            id: 'q5',
+            conceptKey: 'C_ILLUSION',
+            category: '익숙함 착각 점검',
+            text: '[익숙함 착각 점검 - 역채점] 방금 읽은 교재 내용에 밑줄을 긋거나 여러 번 눈으로 읽었기 때문에, 별도로 백지에 써보지 않아도 시험 문제를 다 맞힐 수 있다고 느낀다.',
+            reverse: true
+          }
+        ],
+        quizzes: {
+          low: {
+            label: '저메타인지 / 익숙함 착각 위험군 — 핵심 용어 및 인과 순서 인출형',
+            questions: [
+              {
+                id: 'ML1',
+                linkedConceptKey: 'C_SARCOMERE',
+                linkedConceptLabel: '근절(Sarcomere) 구조와 길이 변화',
+                question: '골격근의 수축 단위인 근절(Sarcomere)이 수축할 때 나타나는 구조적 변화로 옳은 것은?',
+                options: [
+                  '굵은 마이오신 필라멘트가 짧아지면서 A대의 길이가 감소한다.',
+                  'Z선과 Z선 사이가 가까워지고 I대와 H대의 길이가 짧아지지만, A대의 길이는 변하지 않는다.',
+                  '액틴 필라멘트 자체가 수축하여 길이가 절반으로 줄어든다.',
+                  'Z선 간격이 넓어지면서 I대의 길이가 최대치로 확장된다.'
+                ],
+                correctIndex: 1,
+                causalChain: '근수축 자극 → 액틴 필라멘트가 마이오신 사이로 활주(미끄러짐) → Z선 간격·I대·H대 단축 → 마이오신 길이인 A대는 불변',
+                trapNote: '필라멘트 자체 길이가 줄어드는 것이 아니라 겹치는 면적이 늘어나므로, 마이오신 길이에 해당하는 A대는 절대 짧아지지 않습니다.'
+              },
+              {
+                id: 'ML2',
+                linkedConceptKey: 'C_SLIDING',
+                linkedConceptLabel: '근수축 활주설(Ca2+과 트로포닌 결합)',
+                question: '근수축 과정에서 근형질세망(Sarcoplasmic Reticulum)으로부터 방출된 칼슘 이온(Ca2+)이 직접 결합하는 단백질은 무엇인가?',
+                options: [
+                  '트로포닌(Troponin)',
+                  '아세틸콜린(Acetylcholine)',
+                  '마이오신 머리(Myosin head)',
+                  '개재반(Intercalated disc)'
+                ],
+                correctIndex: 0,
+                causalChain: '근형질세망에서 Ca2+ 방출 → Ca2+이 트로포닌(Troponin)과 결합 → 트로포미오신 이동 → 액틴의 마이오신 결합 부위 노출',
+                trapNote: '트로포닌(칼슘 수용체)과 트로포미오신(결합 부위를 덮고 있는 덮개 단백질)의 역할을 서로 뒤바꾸어 고르는 실수가 가장 많습니다.'
+              },
+              {
+                id: 'ML3',
+                linkedConceptKey: 'C_TYPE',
+                linkedConceptLabel: '근육조직 3종(골격근·심근·평활근) 비교',
+                question: '인체의 근육조직 중 가로무늬(횡문)가 없으며, 방추형 단핵 세포로 이루어져 위장관이나 혈관 벽에서 불수의적 수축을 담당하는 근육은?',
+                options: [
+                  '골격근(Skeletal muscle)',
+                  '심근(Cardiac muscle)',
+                  '평활근(Smooth muscle)',
+                  '횡문근(Striated voluntary muscle)'
+                ],
+                correctIndex: 2,
+                causalChain: '평활근 = 가로무늬 없음 + 방추형 단핵 세포 + 자율신경 지배(불수의근) → 내장기관 및 혈관 벽 구성',
+                trapNote: '심근과 평활근 모두 불수의근이지만, 심근은 가로무늬와 개재반이 있고 평활근은 가로무늬가 없다는 점을 구별해야 합니다.'
+              },
+              {
+                id: 'ML4',
+                linkedConceptKey: 'C_SLIDING',
+                linkedConceptLabel: '근수축과 이완 시 ATP의 역할',
+                question: '근수축과 이완 과정에서 에너지원인 ATP가 사용되는 기전으로 옳은 것은?',
+                options: [
+                  '운동신경 말단에서 아세틸콜린이 확산될 때만 ATP가 소모된다.',
+                  '마이오신 머리가 액틴을 끌어당길 때와, 이완 시 Ca2+을 근형질세망으로 능동수송 재흡수할 때 모두 ATP가 필요하다.',
+                  '근육이 이완할 때는 수동적 과정이므로 ATP가 전혀 필요하지 않다.',
+                  '칼슘 이온이 트로포닌과 결합하는 순간 ATP가 합성된다.'
+                ],
+                correctIndex: 1,
+                causalChain: '수축 시 마이오신 머리 작동(ATP 분해) + 이완 시 칼슘 펌프를 통한 Ca2+ 능동수송 재흡수(ATP 소모)',
+                trapNote: '수축에만 ATP가 쓰인다고 착각하기 쉽지만, 이완 시 칼슘을 농도 기울기에 역행해 근형질세망으로 되돌려 넣을 때도 반드시 ATP가 필요합니다.'
+              }
+            ]
+          },
+          mid: {
+            label: '중메타인지 / 개념 연결 부족군 — 기전 비교 및 단계별 적용형',
+            questions: [
+              {
+                id: 'MM1',
+                linkedConceptKey: 'C_SLIDING',
+                linkedConceptLabel: '근수축 활주설의 정확한 순서 배열',
+                question: '운동신경 자극 이후 골격근이 수축하기까지의 생리적 과정을 순서대로 가장 정확하게 나열한 것은?',
+                options: [
+                  'ACh 분비 → 근형질세망에서 Ca2+ 방출 → 트로포닌과 Ca2+ 결합 → 트로포미오신 이동 → 마이오신-액틴 교차다리 형성',
+                  '근형질세망 Ca2+ 방출 → ACh 분비 → 마이오신-액틴 결합 → 트로포닌 활성화 → 근초 탈분극',
+                  '트로포미오신 이동 → ACh 분비 → Ca2+ 재흡수 → 마이오신 머리 ATP 분해 → Z선 확장',
+                  'ACh 분비 → 트로포닌과 Ca2+ 결합 → 근형질세망 Ca2+ 방출 → I대 확장 → 근수축 완료'
+                ],
+                correctIndex: 0,
+                causalChain: '신경자극 → ACh 분비 → 탈분극(T세관) → 근형질세망 Ca2+ 방출 → 트로포닌 결합 → 트로포미오신 이동 → 액틴-마이오신 활주',
+                trapNote: '각 단계의 용어는 익숙하지만, T세관을 통한 탈분극이 먼저 일어나야 근형질세망에서 칼슘이 방출된다는 인과 순서를 놓치기 쉽습니다.'
+              },
+              {
+                id: 'MM2',
+                linkedConceptKey: 'C_SLIDING',
+                linkedConceptLabel: '칼슘 재흡수와 사후강직(근육 경직) 기전 연결',
+                question: '세포 내 ATP가 완전히 고갈되어 근형질세망의 칼슘 펌프(능동수송)가 작동하지 못하고, 마이오신 머리에서 액틴이 분리되지 못할 때 나타나는 현상은?',
+                options: [
+                  '근육이 과도하게 이완되어 늘어지는 이완성 마비가 즉시 나타난다.',
+                  '마이오신과 액틴의 교차다리 결합이 풀리지 않아 근육이 뻣뻣하게 굳는 강직(Rigor) 상태가 된다.',
+                  '트로포미오신이 액틴의 결합 부위를 영구적으로 차단하여 수축이 불가능해진다.',
+                  '아세틸콜린이 과다 분비되어 I대의 길이가 비정상적으로 길어진다.'
+                ],
+                correctIndex: 1,
+                causalChain: 'ATP 고갈 → 칼슘 펌프 중단(세포질 내 Ca2+ 잔존) + 마이오신 머리 분리 불가 → 액틴-마이오신 결합 고착 → 사후강직(Rigor mortis)',
+                trapNote: 'ATP가 없으면 근육이 힘없이 풀릴 것이라고 직관적으로 착각하기 쉽지만, 실제로는 결합을 떼어내는 데 ATP가 필요하므로 뻣뻣하게 굳습니다.'
+              },
+              {
+                id: 'MM3',
+                linkedConceptKey: 'C_CONTRACTION',
+                linkedConceptLabel: '등장성 수축 vs 등척성 수축 비교',
+                question: '등장성 수축(Isotonic contraction)과 등척성 수축(Isometric contraction)을 비교한 설명으로 옳은 것은?',
+                options: [
+                  '등척성 수축은 근육의 길이가 짧아지면서 관절 각도가 크게 변하는 운동이다.',
+                  '등장성 수축은 근육의 길이는 변하지 않고 장력만 증가하므로 관절 움직임이 없다.',
+                  '벽을 힘껏 밀거나 석고붕대 안에서 대퇴사두근에 힘을 주는 운동은 근육 길이 변화 없이 장력만 증가하는 등척성 수축이다.',
+                  '보행이나 아령을 들어 올리는 동작은 대표적인 등척성 수축에 해당한다.'
+                ],
+                correctIndex: 2,
+                causalChain: '등장성(Iso-tonic: 장력 일정, 길이 변화, 관절 움직임 O) vs 등척성(Iso-metric: 길이 일정, 장력 증가, 관절 움직임 X)',
+                trapNote: '한자어 뜻(등장=장력 동일, 등척=길이 동일)을 정확히 연결하지 않으면 두 수축의 정의와 예시를 반대로 고르게 됩니다.'
+              },
+              {
+                id: 'MM4',
+                linkedConceptKey: 'C_SLIDING',
+                linkedConceptLabel: '신경근접합부 아세틸콜린 차단 기전',
+                question: '신경근접합부에서 근세포막(근초)의 아세틸콜린(ACh) 수용체가 약물이나 독소에 의해 차단되었을 때, 다음 중 가장 먼저 중단되는 후속 단계는?',
+                options: [
+                  '운동신경 축삭말단에서의 활동전위 전도',
+                  '근세포막의 탈분극과 T세관을 통한 근형질세망의 칼슘 이온(Ca2+) 방출',
+                  '혈액 내 칼슘 이온의 신장 배설 증가',
+                  '심근의 개재반을 통한 전기적 신호 전달'
+                ],
+                correctIndex: 1,
+                causalChain: 'ACh 수용체 차단 → 근세포막 탈분극 실패 → T세관 전도 중단 → 근형질세망 Ca2+ 방출 억제 → 골격근 이완성 마비',
+                trapNote: '신경전달물질 수용체 차단은 "신경 말단의 ACh 분비 자체"가 아니라 "근육 세포막의 탈분극 및 칼슘 방출 유도 단계"를 막는 것입니다.'
+              }
+            ]
+          },
+          high: {
+            label: '고메타인지 / 임상 추론 준비군 — 임상 사례 및 병태생리 추론형',
+            questions: [
+              {
+                id: 'MH1',
+                linkedConceptKey: 'C_SLIDING',
+                linkedConceptLabel: '중증근무력증(Myasthenia Gravis) 병태생리 추론',
+                question: '자가항체가 신경근접합부의 아세틸콜린(ACh) 수용체를 파괴하는 중증근무력증(Myasthenia Gravis) 환자가 오후가 될수록 안검하수와 사지 근력 약화가 심해지는 생리학적 기전은?',
+                options: [
+                  '근형질세망 내 칼슘 저장량이 고갈되어 트로포미오신이 영구적으로 분해되기 때문이다.',
+                  '반복적인 근수축 시 분비되는 ACh의 양은 점차 감소하는데, 결합할 수 있는 정상 ACh 수용체 수마저 부족하여 근세포막 탈분극 역치에 도달하지 못하기 때문이다.',
+                  '마이오신 필라멘트의 길이가 비정상적으로 길어져 A대와 I대가 겹치지 못하기 때문이다.',
+                  '자율신경계 항진으로 평활근이 과수축하여 골격근 혈류를 차단하기 때문이다.'
+                ],
+                correctIndex: 1,
+                causalChain: 'ACh 수용체 자가항체 파괴 → 반복 사용 시 ACh 분비 감소 + 수용체 부족 → 활동전위 발생 실패 → 사용 시 악화·휴식 시 호전되는 근력 약화',
+                trapNote: '근육 자체의 필라멘트 손상이 아니라 "신경근접합부의 ACh 수용체 수 감소"라는 핵심 기전을 임상 양상(피로성 근력 약화)과 연결해야 합니다.'
+              },
+              {
+                id: 'MH2',
+                linkedConceptKey: 'C_CONTRACTION',
+                linkedConceptLabel: '장기 부동(석고붕대) 환자의 등척성 운동 간호중재 근거',
+                question: '경골 골절로 장하지 석고붕대(Long leg cast)를 적용한 환자에게 간호사가 하루 수차례 대퇴사두근 힘주기(Quadriceps setting) 운동을 교육하는 가장 타당한 생리학적 근거는?',
+                options: [
+                  '골절 부위의 관절 가동범위(ROM)를 최대로 넓혀 뼈의 유합 속도를 높이기 위해',
+                  '관절을 움직이지 않고도 근섬유 내 장력을 발생시키는 등척성 수축을 통해 불용성 근위축(Disuse atrophy)과 정맥 정체를 예방하기 위해',
+                  '근형질세망의 칼슘 방출을 억제하여 근육 경련을 완전히 차단하기 위해',
+                  '골격근을 평활근 성질로 전환시켜 피로 저항성을 높이기 위해'
+                ],
+                correctIndex: 1,
+                causalChain: '석고붕대(관절 움직임 제한) → 등장성 운동 불가 → 길이 변화 없이 장력만 유발하는 등척성 수축 시행 → 근단백질 분해 억제(근위축 예방) & 정맥 환류 촉진',
+                trapNote: '석고붕대 환자에게 관절을 움직이는 등장성 운동을 시키면 골절 전위가 발생할 수 있으므로 반드시 "등척성 수축"을 선택해야 합니다.'
+              },
+              {
+                id: 'MH3',
+                linkedConceptKey: 'C_SLIDING',
+                linkedConceptLabel: '저칼슘혈증과 신경근 흥분성(테타니) 기전',
+                question: '갑상선절제술 후 부갑상선 손상으로 급성 저칼슘혈증(Hypocalcemia)이 발생한 환자에게서 트루소 징후(Trousseau’s sign)와 같은 근육 경련(테타니)이 나타나는 이유로 가장 적절한 것은?',
+                options: [
+                  '세포외액의 칼슘 이온 감소로 신경 및 근세포막의 나트륨(Na+) 투과성이 증가하여 탈분극 역치가 낮아지고 자발적 활동전위가 빈발하기 때문이다.',
+                  '근형질세망 내부에 칼슘이 전혀 저장되지 않아 마이오신이 액틴과 결합할 수 없기 때문이다.',
+                  '트로포닌이 과활성화되어 아세틸콜린 분해효소를 무력화하기 때문이다.',
+                  '심근의 개재반이 폐쇄되어 말초 골격근으로 산소 공급이 중단되기 때문이다.'
+                ],
+                correctIndex: 0,
+                causalChain: '세포외액 Ca2+ 저하 → 세포막 안정화 기능 상실(Na+ 유입 증가) → 탈분극 역치 저하 → 운동신경 자발적 발화 증가 → 근육 강직성 경련(테타니)',
+                trapNote: '근절 내부의 수축 매개 칼슘과 "세포외액 칼슘의 신경세포막 안정화 역할"을 구분할 수 있는지 묻는 고난도 생리학 추론 문항입니다.'
+              },
+              {
+                id: 'MH4',
+                linkedConceptKey: 'C_TYPE',
+                linkedConceptLabel: '심근 개재반(Intercalated disc)의 기능적 합포체 특성',
+                question: '심근세포가 골격근과 달리 개재반(Intercalated disc)과 그 내부의 간극결합(Gap junction)을 가지고 있음으로써 얻는 가장 중요한 생리학적 이점은?',
+                options: [
+                  '의식적인 조절을 통해 심박수를 자유롭게 높이거나 낮출 수 있다.',
+                  '활동전위가 인접한 심근세포로 빠르게 전파되어 심방과 심실이 각각 하나의 단위(기능적 합포체)처럼 동시에 수축할 수 있다.',
+                  '근수축 시 ATP를 소모하지 않고도 지속적인 박출량을 유지할 수 있다.',
+                  '가로무늬가 없어 혈관처럼 서서히 수축하고 이완할 수 있다.'
+                ],
+                correctIndex: 1,
+                causalChain: '심근 개재반 내 간극결합(Gap junction) → 이온의 빠른 세포 간 이동 → 활동전위 동시 전파 → 기능적 합포체로서 효율적 펌프 수축',
+                trapNote: '골격근은 각 근섬유가 개별 운동신경의 지배를 받지만, 심근은 개재반을 통해 전기적으로 연결되어 한꺼번에 수축한다는 차이를 묻습니다.'
+              }
+            ]
+          }
+        },
+        retest: [
+          {
+            id: 'MR1',
+            question: '[검증 1] 근절(Sarcomere) 수축 시 길이 변화와 칼슘 이온의 결합 대상을 바르게 짝지은 것은?',
+            options: [
+              'A대 길이 단축 / 칼슘 이온은 트로포미오신에 직접 결합',
+              'A대 길이 불변(I대·H대 단축) / 칼슘 이온은 트로포닌에 직접 결합',
+              'I대 길이 확장 / 칼슘 이온은 마이오신 머리에 직접 결합',
+              'Z선 간격 확장 / 칼슘 이온은 아세틸콜린 수용체에 직접 결합'
+            ],
+            correctIndex: 1,
+            explanation: '근수축 시 액틴이 마이오신 사이로 활주하므로 I대와 H대는 짧아지지만 마이오신 길이인 A대는 변하지 않으며, 방출된 Ca2+은 트로포닌에 결합해 트로포미오신을 이동시킵니다.'
+          },
+          {
+            id: 'MR2',
+            question: '[검증 2] 골절로 석고붕대(Cast)를 적용한 환자의 근위축 예방을 위해 처방하는 운동 유형과 그 생리학적 특징은?',
+            options: [
+              '등장성 수축 — 관절 각도를 크게 움직이며 근육 길이를 변화시킴',
+              '등척성 수축 — 관절 움직임과 근육 길이 변화 없이 근육 내 장력만 증가시킴',
+              '불수의적 평활근 수축 — 자율신경을 자극하여 근육을 이완시킴',
+              '신장성 수축 — 부목 밖으로 관절을 강제로 신전시킴'
+            ],
+            correctIndex: 1,
+            explanation: '석고붕대로 고정된 상태에서는 관절 움직임 없이 근육의 길이를 일정하게 유지하면서 장력만 높이는 등척성 수축(등척성 운동)을 통해 근위축을 예방합니다.'
+          }
+        ]
+      },
+
+      hf: {
+        conceptTags: [
+          { tag: '#좌심부전(폐울혈) vs 우심부전(전신울혈)', type: '개념 대조' },
+          { tag: '#RAAS 보상기전 활성화와 전부하 악화', type: '기전 흐름' },
+          { tag: '#Digoxin 투여 전 심첨맥박 사정 및 저칼륨혈증', type: '임상 간호' },
+          { tag: '#체액 과다 조기 지표(매일 아침 체중 측정)', type: '자가간호' }
+        ],
+        surveyItems: [
+          {
+            id: 'q1',
+            conceptKey: 'HF_LR',
+            category: '개념 대조',
+            text: '[개념 대조] 좌심부전(폐울혈)과 우심부전(전신울혈)의 대표적 임상 증상을 교재를 보지 않고 명확히 구분해 설명할 수 있다.',
+            reverse: false
+          },
+          {
+            id: 'q2',
+            conceptKey: 'HF_RAAS',
+            category: '기전 흐름',
+            text: '[기전 흐름] 심박출량 감소 시 신장에서 RAAS가 활성화되어 나트륨·수분 재흡수와 전부하 증가로 이어지는 과정을 순서대로 설명할 수 있다.',
+            reverse: false
+          },
+          {
+            id: 'q3',
+            conceptKey: 'HF_DIGOXIN',
+            category: '약물 기전',
+            text: '[약물 기전] 루프 이뇨제(Furosemide)로 인한 저칼륨혈증이 디곡신(Digoxin) 독성을 유발하는 이유와 투약 전 간호 사정을 설명할 수 있다.',
+            reverse: false
+          },
+          {
+            id: 'q4',
+            conceptKey: 'HF_INTERVENTION',
+            category: '임상 적용',
+            text: '[임상 적용] 급성 폐부종 환자에게 고파울러씨 체위와 하지 하강을 취해주는 혈역학적 근거(정맥환류량 감소)를 설명할 수 있다.',
+            reverse: false
+          },
+          {
+            id: 'q5',
+            conceptKey: 'HF_ILLUSION',
+            category: '익숙함 착각 점검',
+            text: '[익숙함 착각 점검 - 역채점] 방금 읽은 심부전 교재 내용에 형광펜을 칠하며 여러 번 읽었기 때문에, 백지 인출 연습 없이도 시험 문제를 다 맞힐 수 있다고 느낀다.',
+            reverse: true
+          }
+        ],
+        quizzes: {
+          low: {
+            label: '저메타인지 / 익숙함 착각 위험군 — 심부전 핵심 용어 및 인과 인출형',
+            questions: [
+              {
+                id: 'HFL1',
+                linkedConceptKey: 'HF_LR',
+                linkedConceptLabel: '좌심부전 vs 우심부전 임상증상 구분',
+                question: '좌심실 기능 저하로 좌심방과 폐정맥에 혈액이 울혈될 때 나타나는 대표적인 호흡기계 증상은?',
+                options: [
+                  '경정맥 팽대(JVD)와 간비대',
+                  '기좌호흡(Orthopnea)과 폐 청진 시 수포음(Crackles)',
+                  '양측 하지 함요부종과 복수',
+                  '서맥과 안검하수'
+                ],
+                correctIndex: 1,
+                causalChain: '좌심실 펌프 부전 → 좌심방·폐정맥압 상승 → 폐포 내 수분 삼출 → 기좌호흡·수포음·분홍색 거품 객담',
+                trapNote: '좌심부전은 "폐(Lung)", 우심부전은 "전신 정맥(하지부종, 경정맥 팽대)"으로 연결하는 것이 핵심입니다.'
+              },
+              {
+                id: 'HFL2',
+                linkedConceptKey: 'HF_RAAS',
+                linkedConceptLabel: 'RAAS 활성화의 혈역학적 결과',
+                question: '심박출량 감소로 신장의 레닌-안지오텐신-알도스테론계(RAAS)가 활성화되었을 때 나타나는 결과는?',
+                options: [
+                  '전신 혈관 이완과 나트륨 배설 촉진',
+                  '나트륨(Na+)과 수분의 재흡수 증가로 인한 순환 혈액량(전부하) 증가',
+                  '심박수 감소 및 폐울혈 즉시 완화',
+                  '칼륨 저류와 혈압 급강하'
+                ],
+                correctIndex: 1,
+                causalChain: '심박출량 저하 → 신혈류 감소 → Renin 분비 → Angiotensin II(혈관수축) & Aldosterone(Na+·수분 저류) → 전부하 악화',
+                trapNote: '초기 보상 반응이지만 결국 체액 저류를 심화시켜 심부전을 악화시키는 악순환 고리를 만듭니다.'
+              },
+              {
+                id: 'HFL3',
+                linkedConceptKey: 'HF_DIGOXIN',
+                linkedConceptLabel: 'Digoxin 투여 전 핵심 간호 사정',
+                question: '강심제 디곡신(Digoxin)을 투여하기 직전 간호사가 1분간 측정하여 60회 미만일 경우 투약을 보류해야 하는 지표는?',
+                options: [
+                  '요골맥박',
+                  '심첨맥박(Apical pulse)',
+                  '수축기 혈압',
+                  '호흡수'
+                ],
+                correctIndex: 1,
+                causalChain: 'Digoxin → 방실결절 전도 지연(음성 변시성) → 서맥 유발 가능 → 반드시 1분간 심첨맥박 측정(< 60회/분 시 보류)',
+                trapNote: '항고혈압제와 헷갈려 혈압을 보거나, 요골맥박으로 대충 측정하는 실수를 주의해야 합니다.'
+              },
+              {
+                id: 'HFL4',
+                linkedConceptKey: 'HF_INTERVENTION',
+                linkedConceptLabel: '체액 저류 조기 발견을 위한 퇴원 교육',
+                question: '심부전 환자의 체액 과다(심부전 악화)를 가장 조기에 발견하기 위한 자가간호 교육으로 옳은 것은?',
+                options: [
+                  '일주일에 한 번 저녁 식후에 체중을 잰다.',
+                  '매일 아침 배뇨 후 식전에 같은 체중계로 체중을 측정하여 하루 1kg 이상 증가 시 보고한다.',
+                  '갈증 해소를 위해 수분을 하루 3L 이상 섭취한다.',
+                  '염분 제한 없이 일반 식단을 유지한다.'
+                ],
+                correctIndex: 1,
+                causalChain: '체액 저류 → 눈에 보이는 하지부종 전에 "급격한 체중 증가" 선행 → 매일 아침 동일 조건 체중 측정 필수',
+                trapNote: '체중 측정 시점(아침 기상 후 배뇨 직후, 식전, 동일 체중계)을 정확히 기억해야 합니다.'
+              }
+            ]
+          },
+          mid: {
+            label: '중메타인지 / 개념 연결 부족군 — 심부전 기전 연결 및 중재 적용형',
+            questions: [
+              {
+                id: 'HFM1',
+                linkedConceptKey: 'HF_INTERVENTION',
+                linkedConceptLabel: '급성 폐부종 응급 체위 중재',
+                question: '좌심부전 악화로 급성 폐부종이 발생한 환자에게 고파울러씨 체위(상체 거상)를 취해주고 다리를 아래로 내리는 혈역학적 이유는?',
+                options: [
+                  '뇌로 가는 동맥 혈류를 줄이기 위해',
+                  '말초 정맥에 혈액을 머물게 하여 우심장으로 돌아오는 정맥환류량(전부하)과 폐울혈을 줄이기 위해',
+                  '흉곽을 압박하여 기침 반사를 억제하기 위해',
+                  '신장 혈류를 차단하여 소변 생성을 줄이기 위해'
+                ],
+                correctIndex: 1,
+                causalChain: '상체 거상 + 하지 하강 → 중력에 의한 말초 정맥 혈액 저류 → 정맥환류량(전부하) 감소 → 폐모세혈관 압력 하강',
+                trapNote: '저혈량성 쇼크(다리 거상)와 급성 폐부종(상체 거상 및 하지 하강)의 체위 원리를 정반대로 적용해야 합니다.'
+              },
+              {
+                id: 'HFM2',
+                linkedConceptKey: 'HF_DIGOXIN',
+                linkedConceptLabel: 'Furosemide와 Digoxin 병용 시 전해질 상호작용',
+                question: 'Furosemide와 Digoxin을 함께 복용 중인 환자의 혈액검사에서 디곡신 독성 위험을 가장 높이는 수치는?',
+                options: [
+                  '혈청 칼륨(K+) 2.8 mEq/L (저칼륨혈증)',
+                  '혈청 칼륨(K+) 5.3 mEq/L (고칼륨혈증)',
+                  '혈청 나트륨(Na+) 140 mEq/L',
+                  '혈청 헤모글로빈 13.5 g/dL'
+                ],
+                correctIndex: 0,
+                causalChain: '루프 이뇨제(Furosemide) → 칼륨 소실 → 저칼륨혈증 → 심근 세포막 Digoxin 결합 증가 → 디곡신 독성 유발',
+                trapNote: '고칼륨혈증이 아니라 "저칼륨혈증"이 디곡신 독성을 촉진한다는 점을 명확히 구분해야 합니다.'
+              },
+              {
+                id: 'HFM3',
+                linkedConceptKey: 'HF_RAAS',
+                linkedConceptLabel: 'RAAS 억제 약물(ACE 억제제)의 작용 기전',
+                question: '심부전 환자에게 투여하는 ACE 억제제(Enalapril 등)가 심장의 부담을 줄여주는 기전은?',
+                options: [
+                  '안지오텐신 II 생성을 막아 말초 혈관을 확장시키고 후부하(Afterload)를 감소시킨다.',
+                  '알도스테론 분비를 촉진해 수분 재흡수를 늘린다.',
+                  '심근 수축력을 직접 억제해 심박출량을 줄인다.',
+                  '칼륨 배설을 급격히 증가시켜 저칼륨혈증을 유도한다.'
+                ],
+                correctIndex: 0,
+                causalChain: 'ACE 억제 → Angiotensin II 감소(혈관 확장, 후부하 감소) & Aldosterone 감소(수분 배설, 전부하 감소)',
+                trapNote: 'ACE 억제제는 브래디키닌 축적으로 마른기침을 유발할 수 있으며, 칼륨 보존 경향이 있어 고칼륨혈증을 주의합니다.'
+              },
+              {
+                id: 'HFM4',
+                linkedConceptKey: 'HF_LR',
+                linkedConceptLabel: '우심부전(폐성심)의 발생 기전 연결',
+                question: '좌심부전이 장기간 치료되지 않고 방치될 경우 결국 우심부전(양심실 부전)으로 진행하는 생리학적 경로는?',
+                options: [
+                  '좌심부전으로 인한 폐울혈과 폐혈관 저항 상승이 우심실의 후부하(Afterload)를 과도하게 증가시키기 때문',
+                  '좌심실 비대가 대동맥 판막을 완전히 폐쇄하기 때문',
+                  '간비대가 먼저 발생하여 좌심방을 압박하기 때문',
+                  '경정맥 팽대가 폐동맥을 직접 확장시키기 때문'
+                ],
+                correctIndex: 0,
+                causalChain: '좌심부전 → 폐정맥 울혈·폐고혈압 → 우심실이 혈액을 펌프질할 때 이겨내야 할 저항(우심실 후부하) 증가 → 우심부전 유발',
+                trapNote: '우심부전의 가장 흔한 원인이 바로 "좌심부전"이라는 순환 고리를 이해하는 것이 중요합니다.'
+              }
+            ]
+          },
+          high: {
+            label: '고메타인지 / 임상 추론 준비군 — 심부전 복합 임상 사례 추론형',
+            questions: [
+              {
+                id: 'HFH1',
+                linkedConceptKey: 'HF_DIGOXIN',
+                linkedConceptLabel: '디곡신 독성 복합 임상 징후 감별 및 중재',
+                question: 'Digoxin과 Furosemide를 복용 중인 75세 심부전 환자가 "속이 메스껍고 전등 주위에 노란 달무리가 보인다"고 호소하며 심첨맥박이 50회/분으로 측정되었다. 가장 우선적인 간호사의 조치는?',
+                options: [
+                  '예정된 Digoxin을 즉시 보류(Hold)하고 혈청 Digoxin 농도와 칼륨(K+) 수치를 확인해 의사에게 보고한다.',
+                  '안과 협진을 신청하고 예정된 아침 약물을 모두 투여한다.',
+                  'Furosemide 용량을 늘려 체액을 빠르게 배출시킨다.',
+                  '환자를 앙와위로 눕히고 생리식염수를 급속 주입한다.'
+                ],
+                correctIndex: 0,
+                causalChain: '오심(위장관) + 황시증(시각) + 서맥 50회(부정맥) = 디곡신 독성 3대 징후 → 즉시 투약 보류 및 K+·약물 농도 확인',
+                trapNote: '단일 증상이 아닌 약물 병용 이력과 서맥, 시각 변화를 통합해 디곡신 독성을 즉각 판별해야 합니다.'
+              },
+              {
+                id: 'HFH2',
+                linkedConceptKey: 'HF_LR',
+                linkedConceptLabel: '급성 심부전 바이오마커(BNP) 감별 해석',
+                question: '응급실에 기좌호흡으로 내원한 환자의 혈액검사에서 BNP 수치가 920 pg/mL(정상 < 100)로 현저히 상승해 있을 때 내릴 수 있는 임상적 추론은?',
+                options: [
+                  '심실 벽의 과도한 압력·용적 과부하로 인해 심실 심근세포에서 나트륨이뇨펩타이드가 분비되는 급성 심부전 악화 상태이다.',
+                  '심부전이 아닌 단순 기관지 천식 발작임을 확진할 수 있다.',
+                  '심한 탈수로 심실 내 혈액량이 고갈된 상태이다.',
+                  '우심실 기능은 정상이며 간경변만 단독으로 존재한다.'
+                ],
+                correctIndex: 0,
+                causalChain: '심실 용적·압력 과부하 → 심실 벽 신장(Stretch) → BNP 분비 상승 → 호흡곤란의 심인성(심부전) 원인 감별',
+                trapNote: 'BNP는 심실 신장 시 분비되는 호르몬으로, 폐질환에 의한 호흡곤란과 심부전에 의한 호흡곤란을 감별하는 핵심 지표입니다.'
+              },
+              {
+                id: 'HFH3',
+                linkedConceptKey: 'HF_RAAS',
+                linkedConceptLabel: 'ARNI/ACE억제제와 칼륨 보존 이뇨제 병용 주의',
+                question: '심부전 환자에게 ACE 억제제(Lisinopril)와 알도스테론 길항제(Spironolactone)를 병용 처방할 때 간호사가 가장 주의 깊게 모니터링해야 할 전해질 이상은?',
+                options: [
+                  '고칼륨혈증(Hyperkalemia) 및 심전도상 T파 상승',
+                  '심한 저칼륨혈증 및 U파 출현',
+                  '고칼슘혈증 및 신장 결석',
+                  '저나트륨혈증에 의한 요붕증'
+                ],
+                correctIndex: 0,
+                causalChain: 'ACE 억제제(알도스테론 감소) + Spironolactone(칼륨 보존 이뇨제) → 신장의 칼륨 배설 이중 억제 → 고칼륨혈증 위험 급증',
+                trapNote: '루프 이뇨제(저칼륨혈증)와 달리 RAAS 억제제 및 칼륨 보존 이뇨제 조합은 "고칼륨혈증"을 유발합니다.'
+              },
+              {
+                id: 'HFH4',
+                linkedConceptKey: 'HF_INTERVENTION',
+                linkedConceptLabel: '급성 폐부종에서 정맥용 Nitroglycerin(NTG) 작용',
+                question: '혈압이 높은 급성 좌심부전(폐부종) 환자에게 정맥용 Nitroglycerin(NTG)을 투여했을 때 호흡곤란이 호전되는 주된 혈역학적 기전은?',
+                options: [
+                  '주로 전신 정맥을 확장시켜 심장으로 돌아오는 전부하(Preload)를 줄이고 폐모세혈관 울혈을 완화하기 때문',
+                  '기관지 평활근을 직접 수축시켜 객담 배출을 막기 때문',
+                  '교감신경을 자극해 심박수를 130회/분 이상으로 높이기 때문',
+                  '신장 세뇨관에서 나트륨 재흡수를 촉진하기 때문'
+                ],
+                correctIndex: 0,
+                causalChain: 'NTG 정맥 주입 → 정맥 용량혈관 확장 → 정맥환류량(전부하) 감소 → 좌심방·폐정맥압 하강 → 폐부종 완화',
+                trapNote: 'NTG가 관상동맥 확장뿐 아니라 "정맥 확장을 통한 전부하 감소"로 급성 폐부종을 완화한다는 기전을 연결해야 합니다.'
+              }
+            ]
+          }
+        },
+        retest: [
+          {
+            id: 'HFR1',
+            question: '[검증 1] 좌심부전으로 인한 급성 폐부종 환자에게 가장 우선적으로 적용해야 할 체위와 그 혈역학적 근거는?',
+            options: [
+              '앙와위에서 다리를 올려 심박출량을 늘린다.',
+              '고파울러씨 체위와 하지 하강을 통해 말초에 혈액을 저류시켜 전부하(정맥환류량)를 감소시킨다.',
+              '트렌델렌버그 체위로 폐정맥 혈류를 뇌로 보낸다.',
+              '복위를 취해 횡격막 움직임을 제한한다.'
+            ],
+            correctIndex: 1,
+            explanation: '상체를 세우고 다리를 내리면 말초 정맥에 혈액이 머물러 심장으로 돌아오는 전부하가 줄어들어 폐울혈이 즉시 완화됩니다.'
+          },
+          {
+            id: 'HFR2',
+            question: '[검증 2] Furosemide와 Digoxin을 병용 중인 심부전 환자에게서 모니터링해야 할 전해질 이상과 디곡신 투약 보류 기준은?',
+            options: [
+              '저칼륨혈증 모니터링 및 1분간 심첨맥박 60회/분 미만 시 보류',
+              '고칼륨혈증 모니터링 및 수축기 혈압 110 mmHg 미만 시 보류',
+              '고나트륨혈증 모니터링 및 요골맥박 70회/분 미만 시 보류',
+              '저칼슘혈증 모니터링 및 호흡수 18회/분 미만 시 보류'
+            ],
+            correctIndex: 0,
+            explanation: '루프 이뇨제에 의한 저칼륨혈증은 디곡신 독성을 유발하며, 투약 전에는 반드시 1분간 심첨맥박을 측정해 60회 미만이면 보류합니다.'
+          }
+        ]
+      }
+    };
+
+    // =========================================================================
+    // 3. 사용자 직접 입력 텍스트 실시간 AI 파싱 & 동적 문항 생성 엔진
+    // =========================================================================
+    function buildDynamicModuleFromCustomText(rawText) {
+      const cleanText = rawText.trim();
+      const lines = cleanText.split(/\n+/).map((l) => l.trim()).filter(Boolean);
+
+      // 제목 추출 (첫 줄이 [제목] 형태면 활용)
+      let topicTitle = '사용자 입력 전공 교재';
+      if (lines.length > 0) {
+        const bracketMatch = lines[0].match(/^\[(.+?)\]/);
+        if (bracketMatch) {
+          topicTitle = bracketMatch[1];
+        } else {
+          topicTitle = lines[0].slice(0, 24) + (lines[0].length > 24 ? '...' : '');
+        }
+      }
+
+      // 1) 화살표(->, →) 또는 인과 표현이 포함된 문장 추출 (기전 흐름)
+      const flowSentences = cleanText
+        .split(/[.?!]\s+|\n+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 12 && /(->|→|에 의해|로 이어져|유발|초래|과정|단계|기전|결과)/.test(s));
+
+      // 2) 괄호 영문/전문 용어 및 핵심 명사구 추출
+      const termMatches = [...cleanText.matchAll(/([가-힣A-Za-z0-9+]+(?:\s?[가-힣A-Za-z0-9+]+)?)\(([A-Za-z0-9\s+-]{2,25})\)/g)];
+      const extractedTerms = [];
+      const seenTerms = new Set();
+      termMatches.forEach((m) => {
+        const full = `${m[1].trim()}(${m[2].trim()})`;
+        if (!seenTerms.has(m[1].trim()) && extractedTerms.length < 6) {
+          seenTerms.add(m[1].trim());
+          extractedTerms.push(full);
+        }
+      });
+
+      // Fallback 키워드 추출 (한글 2~6글자 빈도 상위 단어)
+      if (extractedTerms.length < 3) {
+        const words = cleanText.match(/[가-힣]{2,7}/g) || [];
+        const stopWords = new Set(['있다', '한다', '이다', '있는', '하는', '통해', '경우', '대한', '위해', '따라', '에서', '으로', '그리고', '반면', '때문', '중요한', '특징']);
+        const freq = {};
+        words.forEach((w) => {
+          if (!stopWords.has(w)) freq[w] = (freq[w] || 0) + 1;
+        });
+        Object.entries(freq)
+          .sort((a, b) => b[1] - a[1])
+          .slice(0, 6)
+          .forEach(([w]) => {
+            if (!seenTerms.has(w)) {
+              seenTerms.add(w);
+              extractedTerms.push(w);
+            }
+          });
+      }
+
+      const term1 = extractedTerms[0] || '핵심 구조 및 개념';
+      const term2 = extractedTerms[1] || '생리적 조절 기전';
+      const term3 = extractedTerms[2] || '병태생리 변화';
+      const flowSnippet = flowSentences[0]
+        ? flowSentences[0].slice(0, 75) + (flowSentences[0].length > 75 ? '...' : '')
+        : `${term1}에서 ${term2}으로 이어지는 생리적 연쇄 과정`;
+
+      const conceptTags = [
+        { tag: `#${term1} 정의 및 특성`, type: '개념 정의' },
+        { tag: `#${term2}와 ${term3} 비교`, type: '개념 대조' },
+        { tag: `#기전 흐름: ${flowSnippet.slice(0, 22)}...`, type: '기전 흐름' },
+        { tag: `#임상 사례 및 간호중재 연결`, type: '임상 적용' }
+      ];
+
+      const surveyItems = [
+        {
+          id: 'q1',
