@@ -1221,3 +1221,1734 @@
       const surveyItems = [
         {
           id: 'q1',
+<!-- After -->
+            <div class="p-5 rounded-2xl bg-teal-50/70 border border-teal-200">
+              <div class="flex items-center justify-between mb-3">
+                <span class="text-xs font-extrabold text-teal-800 uppercase">AFTER · AI 오답 교정 후</span>
+                <span id="after-gap-pill" class="px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-100 text-emerald-800">오차 -15%p</span>
+              </div>
+              <div class="space-y-3.5">
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-teal-900">사후 예상 정답률</span>
+                    <span id="bar-after-pred-txt" class="text-teal-900">85%</span>
+                  </div>
+                  <div class="w-full h-4 bg-teal-100 rounded-full overflow-hidden">
+                    <div id="bar-after-pred" class="h-full bg-teal-600 rounded-full transition-all duration-500" style="width: 85%"></div>
+                  </div>
+                </div>
+                <div>
+                  <div class="flex justify-between text-xs font-bold mb-1">
+                    <span class="text-indigo-800">미니 검증 퀴즈 정답률</span>
+                    <span id="bar-after-act-txt" class="text-indigo-800">100%</span>
+                  </div>
+                  <div class="w-full h-4 bg-indigo-100 rounded-full overflow-hidden">
+                    <div id="bar-after-act" class="h-full bg-indigo-600 rounded-full transition-all duration-500" style="width: 100%"></div>
+                  </div>
+                </div>
+              </div>
+              <p id="after-retest-detail" class="text-xs text-teal-900 mt-3.5">미니 검증 2문항 중 2문항 정답</p>
+            </div>
+          </div>
+
+          <!-- 성찰 요약 카드 -->
+          <div class="mt-6 p-5 rounded-2xl bg-slate-900 text-slate-100 space-y-3">
+            <div class="flex items-center justify-between flex-wrap gap-2">
+              <span class="text-xs font-extrabold text-teal-300 uppercase tracking-wider">Final Metacognitive Reflection Summary</span>
+              <span id="final-ratio-badge" class="px-3 py-1 rounded-full text-xs font-bold bg-teal-500/20 text-teal-200 border border-teal-400/30">
+                읽기 40% : 백지 인출 60%
+              </span>
+            </div>
+            <p id="final-reflection-text" class="text-xs sm:text-sm text-slate-200 leading-relaxed"></p>
+            <p id="final-coaching-text" class="text-xs sm:text-sm text-teal-200 font-medium leading-relaxed"></p>
+          </div>
+
+          <div class="mt-6 flex flex-wrap items-center justify-between gap-3">
+            <button id="btn-back-to-stage1" type="button" class="px-4 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs sm:text-sm transition">
+              ← 다른 교재 단원으로 다시 진단하기
+            </button>
+            <button id="btn-finish-reset" type="button" class="px-5 py-2.5 rounded-xl bg-teal-600 hover:bg-teal-700 text-white font-bold text-xs sm:text-sm shadow-sm transition">
+              학습 완료 및 초기화
+            </button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="bg-white border-t border-slate-200 py-4 px-4 text-center text-xs text-slate-400">
+    NurseMeta AI — 간호학 전공 교재 기반 메타인지 캘리브레이션 & 백지 인출 학습 시뮬레이터 (시연/학습용 프로토타입)
+  </footer>
+
+  <script>
+    // =========================================================================
+    // 1. 기본 교재 샘플 데이터 (근육의 구조와 기능 / 좌심부전과 우심부전)
+    // =========================================================================
+    const SAMPLES = {
+      muscle: {
+        title: '근육의 구조와 기능',
+        text: `[근육의 구조와 기능]
+골격근섬유는 근원섬유로 구성되며, 근원섬유의 기능적 수축 단위는 근절(sarcomere)이다. 근절에는 굵은 필라멘트인 마이오신(myosin)과 가는 필라멘트인 액틴(actin)이 규칙적으로 배열되어 있다.
+편광현미경 관찰 시 마이오신 필라멘트의 길이와 일치하는 어두운 띠를 A대(A band)라 하며, 액틴만 존재하는 밝은 띠를 I대(I band), A대 중앙에서 마이오신만 존재하는 밝은 부위를 H대(H zone)라 한다. 근수축이 일어나면 액틴 필라멘트가 마이오신 사이로 미끄러져 들어가면서 I대와 H대의 길이는 짧아지지만, A대의 길이는 변하지 않는다.
+흥분-수축 연결(excitation-contraction coupling) 과정에서는 활동전위가 T세관(T-tubule)을 따라 전달 -> 근소포체(SR)에서 칼슘 이온(Ca2+) 유리 -> 칼슘 이온이 트로포닌(troponin)에 결합 -> 트로포미오신(tropomyosin) 위치 이동으로 액틴의 결합부위 노출 -> 마이오신 머리가 액틴과 교차다리(cross-bridge) 형성 및 ATP 가수분해 에너지를 이용해 활주(sliding) 발생 순으로 진행된다.`
+      },
+      hf: {
+        title: '좌심부전과 우심부전 병태생리',
+        text: `[좌심부전과 우심부전 병태생리]
+좌심부전(left-sided heart failure)은 좌심실의 펌프 기능 저하로 전신 관류가 감소하고 혈액이 폐순환 쪽으로 역류·정체되면서 발생한다. 좌심방압 상승 -> 폐정맥 및 폐모세혈관압 상승 -> 간질액 및 폐포 내 체액 축적 -> 호흡곤란, 기좌호흡, 야간발작성 호흡곤란, 거품 섞인 분홍색 객담, 폐기저부 수포음(crackles)으로 이어진다.
+우심부전(right-sided heart failure)은 우심실의 펌프 기능 저하로 전신정맥 환류가 정체되면서 발생하며, 만성 좌심부전이 폐고혈압을 유발해 속발하는 경우가 흔하다. 체정맥압 상승 -> 경정맥 울혈(JVD), 간비대(hepatomegaly), 복수(ascites), 말초부종(pitting edema), 식욕부진 및 오심이 나타난다.
+임상 간호에서는 호흡음 청진, 산소포화도 모니터링, 체중 매일 측정, 섭취량·배설량(I&O) 기록, 반좌위(semi-Fowler's) 적용 등을 통해 울혈 징후와 심박출량 감소를 조기에 파악해야 한다.`
+      }
+    };
+
+    const LIKERT_OPTIONS = [
+      { value: 1, label: '1점 · 전혀 설명할 수 없음' },
+      { value: 2, label: '2점 · 용어만 어렴풋이 기억남' },
+      { value: 3, label: '3점 · 큰 틀만 말할 수 있음' },
+      { value: 4, label: '4점 · 기전/차이를 대체로 설명 가능' },
+      { value: 5, label: '5점 · 교재 없이 논리적으로 완벽 설명 가능' }
+    ];
+
+    const CONFIDENCE_OPTIONS = [
+      { value: 25, label: '25% (찍음·추측)' },
+      { value: 50, label: '50% (반신반의)' },
+      { value: 75, label: '75% (대체로 확신)' },
+      { value: 100, label: '100% (완전 확신)' }
+    ];
+
+    // =========================================================================
+    // 2. 애플리케이션 상태
+    // =========================================================================
+    const state = {
+      currentStage: 1,
+      activeSampleKey: 'muscle',
+      topicTitle: SAMPLES.muscle.title,
+      textbookText: SAMPLES.muscle.text,
+      extractedConcepts: ['근절(sarcomere)과 A대·I대·H대', '액틴(actin)과 마이오신(myosin) 활주', '칼슘(Ca2+)·트로포닌·트로포미오신 기전', '흥분-수축 연결 연쇄 과정'],
+      surveyQuestions: [],
+      surveyAnswers: {},       // qId -> 1..5
+      preConfidence: 80,       // 0..100
+      diagScore: 0,            // 5..25
+      assignedTier: 'low',     // 'low' | 'mid' | 'high'
+      quizQuestions: [],
+      quizAnswers: {},         // qId -> option index
+      quizConfidences: {},     // qId -> 25|50|75|100
+      quizSubmitted: false,
+      postConfidence: 85,      // 0..100
+      retestQuestions: [],
+      retestAnswers: {},       // qId -> option index
+      retestConfidences: {},   // qId -> 25|50|75|100
+      retestSubmitted: false,
+      reflectionIllusion: '',
+      retrievalRatio: 60
+    };
+
+    // =========================================================================
+    // 3. 유틸리티 & 토스트 & 단계 전환
+    // =========================================================================
+    function showToast(message, type = 'info') {
+      const banner = document.getElementById('toast-banner');
+      const icon = document.getElementById('toast-icon');
+      const msg = document.getElementById('toast-message');
+      msg.textContent = message;
+      icon.textContent = type === 'warn' ? '▲' : '●';
+      icon.className = type === 'warn' ? 'text-amber-400 font-bold' : 'text-teal-400 font-bold';
+      banner.classList.remove('hidden');
+      clearTimeout(showToast._timer);
+      showToast._timer = setTimeout(() => {
+        banner.classList.add('hidden');
+      }, 3000);
+    }
+
+    function setStage(stageNum) {
+      state.currentStage = stageNum;
+      [1, 2, 3].forEach((n) => {
+        const sec = document.getElementById(`stage-${n}`);
+        if (sec) sec.classList.toggle('hidden', n !== stageNum);
+      });
+
+      document.querySelectorAll('.step-nav-btn').forEach((btn) => {
+        const navStep = Number(btn.dataset.stepNav);
+        const badge = btn.querySelector('.step-badge');
+        btn.classList.remove(
+          'bg-teal-50', 'border-teal-500', 'text-teal-950',
+          'bg-indigo-50', 'border-indigo-400', 'text-indigo-950',
+          'bg-white', 'border-slate-200', 'text-slate-600'
+        );
+        badge.classList.remove('bg-teal-600', 'bg-indigo-600', 'bg-slate-200', 'text-white', 'text-slate-600');
+
+        if (navStep === stageNum) {
+          btn.classList.add('bg-teal-50', 'border-teal-500', 'text-teal-950');
+          badge.classList.add('bg-teal-600', 'text-white');
+        } else if (navStep < stageNum) {
+          btn.classList.add('bg-indigo-50/70', 'border-indigo-300', 'text-indigo-900');
+          badge.classList.add('bg-indigo-600', 'text-white');
+        } else {
+          btn.classList.add('bg-white', 'border-slate-200', 'text-slate-600');
+          badge.classList.add('bg-slate-200', 'text-slate-600');
+        }
+      });
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    // =========================================================================
+    // 4. 교재 분석 엔진 (핵심 개념 추출 + 5개 진단 문항 + 4개 수준별 퀴즈 + 2개 재측정 퀴즈)
+    // =========================================================================
+    function buildCuratedPackage(key) {
+      if (key === 'hf') {
+        return {
+          title: SAMPLES.hf.title,
+          concepts: [
+            '좌심부전 폐순환 울혈 기전',
+            '좌심부전 호흡기 증상(기좌호흡·수포음)',
+            '우심부전 전신정맥 정체 징후(JVD·간비대·부종)',
+            '심부전 임상 간호 사정 및 중재'
+          ],
+          surveyQuestions: [
+            {
+              id: 's1',
+              conceptTag: '좌심부전 역행성 압력 상승',
+              prompt: '좌심실 펌프 기능 저하가 좌심방압 → 폐정맥·폐모세혈관압 상승 → 간질·폐포 체액 축적으로 이어지는 역행성 울혈 기전을 순서대로 설명할 수 있나요?'
+            },
+            {
+              id: 's2',
+              conceptTag: '좌심부전 임상 양상',
+              prompt: '좌심부전에서 나타나는 호흡곤란, 기좌호흡, 거품 섞인 분홍색 객담, 폐기저부 수포음(crackles)이 왜 발생하는지 병태생리로 설명할 수 있나요?'
+            },
+            {
+              id: 's3',
+              conceptTag: '우심부전 체정맥 정체',
+              prompt: '우심부전으로 인한 체정맥압 상승이 경정맥 울혈(JVD), 간비대, 복수, 말초부종으로 연결되는 과정을 교재 없이 말할 수 있나요?'
+            },
+            {
+              id: 's4',
+              conceptTag: '좌·우심부전 증상 비교',
+              prompt: '좌심부전의 폐울혈 증상과 우심부전의 전신정맥 울혈 증상을 혼동하지 않고 명확히 구분할 수 있나요?'
+            },
+            {
+              id: 's5',
+              conceptTag: '심부전 간호 모니터링',
+              prompt: '심부전 환자의 체중 매일 측정, I&O 기록, 호흡음 청진, 반좌위 적용이 각각 어떤 임상적 근거를 갖는지 설명할 수 있나요?'
+            }
+          ],
+          quizzesByTier: {
+            low: [
+              {
+                id: 'q1',
+                conceptTag: '좌심부전 역행성 압력 상승',
+                linkedSurveyId: 's1',
+                typeLabel: '기전 순서 인출형',
+                prompt: '좌심부전 시 혈액 정체가 진행되는 올바른 순서로 알맞은 것은?',
+                options: [
+                  '좌심방압 상승 → 폐정맥·폐모세혈관압 상승 → 폐포·간질 체액 축적',
+                  '경정맥 울혈 → 간비대 → 폐모세혈관압 저하 → 폐포 건조',
+                  '폐정맥압 저하 → 좌심방압 상승 → 체정맥압 저하 → 말초부종',
+                  '좌심실 박출량 증가 → 폐포 압력 상승 → 말초부종 선행'
+                ],
+                answerIndex: 0,
+                pathway: '좌심실 펌프 저하 → 좌심방압 상승 → 폐정맥·폐모세혈관압 상승 → 폐 간질·폐포 체액 축적',
+                explanation: '좌심실이 혈액을 충분히 내보내지 못하면 압력이 뒤로 전달되어 좌심방압과 폐모세혈관압이 오르고, 여과압 증가로 폐 조직에 체액이 고입니다.'
+              },
+              {
+                id: 'q2',
+                conceptTag: '좌심부전 임상 양상',
+                linkedSurveyId: 's2',
+                typeLabel: '핵심 증상 인출형',
+                prompt: '좌심부전 환자의 폐울혈·폐부종과 가장 직접적으로 관련된 소견은?',
+                options: [
+                  '거품 섞인 분홍색 객담과 폐기저부 수포음(crackles)',
+                  '말초 함요부종(pitting edema)과 복수 단독 발현',
+                  '피부 건조 및 서맥 단독 소견',
+                  '우상복부 통증 없는 장음 항진'
+                ],
+                answerIndex: 0,
+                pathway: '폐모세혈관압 상승 → 폐포 내 체액·적혈구 유출 → 수포음(crackles)·분홍색 객담·호흡곤란',
+                explanation: '폐포와 세기관지에 체액이 차면서 공기가 통과할 때 수포음(crackles)이 들리고, 모세혈관 투과 증가로 분홍색 객담이나 호흡곤란이 나타납니다.'
+              },
+              {
+                id: 'q3',
+                conceptTag: '우심부전 체정맥 정체',
+                linkedSurveyId: 's3',
+                typeLabel: '핵심 증상 인출형',
+                prompt: '우심부전으로 전신정맥압이 상승할 때 나타나는 대표 징후가 아닌 것은?',
+                options: [
+                  '경정맥 울혈(JVD)',
+                  '간비대(hepatomegaly) 및 복수',
+                  '말초부종(pitting edema)',
+                  '폐동맥 쐐기압 급감으로 인한 폐기종'
+                ],
+                answerIndex: 3,
+                pathway: '우심실 기능 저하 → 전신정맥압 상승 → 경정맥 울혈(JVD)·간비대·복수·말초부종',
+                explanation: '우심부전은 전신정맥계 울혈을 일으켜 JVD, 간비대, 복수, 말초부종 등을 유발합니다.'
+              },
+              {
+                id: 'q4',
+                conceptTag: '심부전 간호 모니터링',
+                linkedSurveyId: 's5',
+                typeLabel: '기본 간호 중재형',
+                prompt: '심부전 환자에서 체액 정체 변화를 조기에 파악하기 위한 기본 간호 중재로 적절한 것은?',
+                options: [
+                  '매일 같은 시간 체중 측정 및 섭취량·배설량(I&O) 기록',
+                  '수분 섭취량을 무제한으로 격려하기',
+                  '호흡곤란 시 완전 앙와위(flat supine) 유지하기',
+                  '체중 변화는 퇴원 시에만 1회 확인하기'
+                ],
+                answerIndex: 0,
+                pathway: '체액 저류 → 단기간 체중 증가 및 I&O 불균형 → 매일 체중 측정·I&O 모니터링·반좌위',
+                explanation: '단기간의 체중 증가는 체액 축적을 민감하게 반영하므로 매일 동일 조건에서 체중을 재고 I&O를 정확히 기록해야 합니다.'
+              }
+            ],
+            mid: [
+              {
+                id: 'q1',
+                conceptTag: '좌·우심부전 증상 비교',
+                linkedSurveyId: 's4',
+                typeLabel: '기전 비교형',
+                prompt: '좌심부전과 우심부전의 병태생리 차이를 바르게 비교한 것은?',
+                options: [
+                  '좌심부전은 폐순환 울혈 증상이, 우심부전은 전신정맥 울혈 증상이 주가 된다',
+                  '좌심부전은 말초부종만 일으키고 우심부전은 폐부종만 일으킨다',
+                  '두 질환 모두 좌심방압 저하가 주원인이다',
+                  '우심부전은 폐정맥압 상승으로만 발생한다'
+                ],
+                answerIndex: 0,
+                pathway: '좌심부전 → 폐울혈(호흡곤란·기좌호흡·수포음) / 우심부전 → 전신정맥 울혈(JVD·간비대·부종)',
+                explanation: '해부학적 위치 차이로 좌심부전은 폐혈관 울혈 및 호흡기 증상이, 우심부전은 전신정맥계 정체 징후가 두드러집니다.'
+              },
+              {
+                id: 'q2',
+                conceptTag: '좌심부전 역행성 압력 상승',
+                linkedSurveyId: 's1',
+                typeLabel: '단계별 연결형',
+                prompt: '좌심실 수축력 감소 이후 폐간질에 체액이 축적되기 직전 단계로 알맞은 것은?',
+                options: [
+                  '폐정맥 및 폐모세혈관 정수압 상승',
+                  '전신동맥 혈압 급상승',
+                  '경정맥 압력 저하',
+                  '폐포 표면활성제 과다 분비'
+                ],
+                answerIndex: 0,
+                pathway: '좌심실 펌프 저하 → 좌심방압 상승 → 폐정맥·폐모세혈관압 상승 → 폐간질·폐포 체액 이동',
+                explanation: '좌심방압 상승이 폐정맥과 폐모세혈관압을 높여 모세혈관 내 체액이 폐간질과 폐포로 빠져나가게 합니다.'
+              },
+              {
+                id: 'q3',
+                conceptTag: '우심부전 체정맥 정체',
+                linkedSurveyId: 's3',
+                typeLabel: '기전 설명형',
+                prompt: '우심부전 환자에게 식욕부진이나 오심이 동반될 수 있는 기전으로 가장 타당한 것은?',
+                options: [
+                  '위장관 및 간 정맥 울혈로 인한 소화기계 충혈',
+                  '폐포 내 산소 분압의 과도한 상승',
+                  '말초 동맥의 즉각적 확장',
+                  '좌심실 박출계수의 급격한 상승'
+                ],
+                answerIndex: 0,
+                pathway: '우심부전 → 전신정맥·간·위장관 울혈 → 간비대·복수·식욕부진·오심',
+                explanation: '전신정맥계 울혈은 간과 위장관 혈관에도 충혈을 유발해 간비대, 복수, 식욕부진, 오심 등을 일으킬 수 있습니다.'
+              },
+              {
+                id: 'q4',
+                conceptTag: '심부전 간호 모니터링',
+                linkedSurveyId: 's5',
+                typeLabel: '중재 근거 적용형',
+                prompt: '호흡곤란을 호소하는 심부전 환자에게 반좌위(semi-Fowler’s)를 취해주는 이유로 가장 적절한 것은?',
+                options: [
+                  '횡격막 하강을 돕고 폐 확장 공간을 확보해 호흡 노력을 줄이기 위해',
+                  '정맥환류를 최대로 늘려 폐모세혈관압을 높이기 위해',
+                  '기침 반사를 완전히 억제하기 위해',
+                  '소변 배설량을 감소시키기 위해'
+                ],
+                answerIndex: 0,
+                pathway: '반좌위 적용 → 횡격막 압박 감소·폐 확장 용이 → 호흡곤란 완화',
+                explanation: '상체를 높이면 복부 장기가 횡격막을 누르는 힘이 줄어들어 폐 확장이 쉬워지고 호흡곤란 완화에 도움이 됩니다.'
+              }
+            ],
+            high: [
+              {
+                id: 'q1',
+                conceptTag: '좌·우심부전 증상 비교',
+                linkedSurveyId: 's4',
+                typeLabel: '임상 추론형',
+                prompt: '만성 좌심부전 병력이 있는 환자가 호흡곤란과 함께 경정맥 울혈(JVD), 간비대, 하지 함요부종을 새로 보였다. 가장 타당한 병태생리 해석은?',
+                options: [
+                  '좌심부전으로 인한 폐고혈압 등이 우심실 후부하를 높여 양심실성/속발성 우심부전으로 진행했을 가능성',
+                  '우심부전이 호전되면서 좌심실 기능이 정상화되었음을 의미함',
+                  '전신정맥압 저하로 인해 말초 관류가 과도하게 증가한 상태임',
+                  '폐순환 혈압이 떨어져 체액이 전신에서 폐로 이동한 상태임'
+                ],
+                answerIndex: 0,
+                pathway: '만성 좌심부전 → 폐울혈·폐고혈압 → 우심실 부하 증가 → 우심부전(JVD·간비대·말초부종) 동반',
+                explanation: '좌심부전이 지속되면 폐순환 압력이 높아져 우심실의 부담이 커지고, 우심부전 징후(JVD, 간비대, 부종)가 함께 나타날 수 있습니다.'
+              },
+              {
+                id: 'q2',
+                conceptTag: '좌심부전 호흡기 증상',
+                linkedSurveyId: 's2',
+                typeLabel: '병태생리 추론형',
+                prompt: '누운 자세에서 호흡곤란이 심해져 앉으려 하는 기좌호흡이 나타나는 핵심 기전은?',
+                options: [
+                  '앙와위 시 하지·복부 체액의 중심순환(폐혈관) 재분포와 횡격막 거상으로 폐울혈·제한성 환기장애가 악화되기 때문',
+                  '누우면 폐모세혈관압이 급격히 떨어져 폐포가 허탈되기 때문',
+                  '누울 때 심박수가 급감해 산소 소모가 0이 되기 때문',
+                  '기좌호흡은 우심실 단독 기능 항진의 전형적 징후이기 때문'
+                ],
+                answerIndex: 0,
+                pathway: '앙와위 전환 → 체액 중심 이동·횡격막 상승 → 폐울혈 악화 및 호흡곤란 증가 → 좌위에서 호전',
+                explanation: '누운 자세에서는 중력에 의한 체액 재분포와 복강 압력 증가로 폐울혈과 호흡 부담이 커져 상체를 일으키면 증상이 완화됩니다.'
+              },
+              {
+                id: 'q3',
+                conceptTag: '우심부전 체정맥 정체',
+                linkedSurveyId: 's3',
+                typeLabel: '임상 사정 연계형',
+                prompt: '우심부전 환자의 체액 정체를 사정할 때 병력·신체검진에서 함께 확인해야 할 연쇄 징후 조합은?',
+                options: [
+                  '경정맥 울혈(JVD), 간비대, 복수, 말초 함요부종',
+                  '분홍색 거품 객담, 기좌호흡, 폐기저부 수포음 단독',
+                  '서맥, 고혈압, 피부 발진',
+                  '동공 산대, 경부 강직, 케톤산증 호흡'
+                ],
+                answerIndex: 0,
+                pathway: '전신정맥 울혈 → JVD + 간비대 + 복수 + 말초부종',
+                explanation: '우심부전은 체정맥계 울혈을 통해 경정맥 확장, 간비대, 복수, 말초부종을 연쇄적으로 유발합니다.'
+              },
+              {
+                id: 'q4',
+                conceptTag: '심부전 간호 모니터링',
+                linkedSurveyId: 's5',
+                typeLabel: '간호 우선순위 추론형',
+                prompt: '심부전 악화가 의심되는 환자 사정 시 우선적으로 결합해 평가해야 할 지표들로 가장 적절한 것은?',
+                options: [
+                  '호흡음(수포음 여부) 및 호흡 양상 + 매일 체중 변화와 I&O 추이',
+                  '시력 검사 + 청력 역치 검사',
+                  '관절 가동범위(ROM) + 근력 등급만 단독 측정',
+                  '공복 혈당 1회 측정만 시행'
+                ],
+                answerIndex: 0,
+                pathway: '호흡 사정(폐울혈/산소화) + 체중·I&O(체액 균형) 통합 모니터링',
+                explanation: '호흡음·호흡곤란 사정으로 폐울혈/가스교환 상태를 확인하고, 체중과 I&O로 체액 저류 추세를 함께 파악해야 합니다.'
+              }
+            ]
+          },
+          retestQuestions: [
+            {
+              id: 'r1',
+              conceptTag: '좌·우심부전 핵심 구분',
+              prompt: '[재검증 1] 좌심부전과 우심부전의 주된 울혈 방향을 바르게 짝지은 것은?',
+              options: [
+                '좌심부전 → 폐순환 울혈(호흡곤란·수포음) / 우심부전 → 전신정맥 울혈(JVD·간비대·부종)',
+                '좌심부전 → 전신정맥 울혈 / 우심부전 → 폐순환 울혈',
+                '두 경우 모두 말초부종만 나타나고 폐울혈은 없다',
+                '두 경우 모두 좌심방압 저하가 원인이다'
+              ],
+              answerIndex: 0,
+              pathway: '좌심부전 → 폐울혈 / 우심부전 → 전신정맥 울혈(JVD·간비대·부종)',
+              explanation: '좌심부전은 폐순환 울혈 증상이, 우심부전은 체정맥계 정체로 인한 JVD, 간비대, 부종 등이 특징입니다.'
+            },
+            {
+              id: 'r2',
+              conceptTag: '좌심부전 역행성 압력 흐름',
+              prompt: '[재검증 2] 좌심부전에서 폐포·간질로 체액이 축적되기까지의 압력 전달 경로로 옳은 것은?',
+              options: [
+                '좌심방압 상승 → 폐정맥·폐모세혈관압 상승 → 간질·폐포 체액 축적',
+                '우심방압 저하 → 폐동맥압 급감 → 폐포 건조',
+                '체정맥압 상승 → 좌심방압 급감 → 폐포 확장',
+                '폐모세혈관압 저하 → 좌심실 수축력 증가'
+              ],
+              answerIndex: 0,
+              pathway: '좌심방압 상승 → 폐정맥·폐모세혈관압 상승 → 폐간질·폐포 체액 축적',
+              explanation: '좌심실 기능 저하로 좌심방압이 오르면 폐정맥과 폐모세혈관압이 상승해 폐 조직에 체액이 고입니다.'
+            }
+          ]
+        };
+      }
+
+      // 기본값: 근육의 구조와 기능
+      return {
+        title: SAMPLES.muscle.title,
+        concepts: [
+          '근절(sarcomere)과 A대·I대·H대 길이 변화',
+          '액틴(actin)과 마이오신(myosin) 활주 기전',
+          '칼슘(Ca2+)·트로포닌·트로포미오신 결합 기전',
+          '흥분-수축 연결(E-C coupling) 순서'
+        ],
+        surveyQuestions: [
+          {
+            id: 's1',
+            conceptTag: '근절(sarcomere) 구조와 띠 변화',
+            prompt: '근수축이 일어날 때 근절(sarcomere)에서 I대와 H대는 짧아지지만 A대 길이는 변하지 않는 이유를 설명할 수 있나요?'
+          },
+          {
+            id: 's2',
+            conceptTag: '액틴·마이오신 활주설',
+            prompt: '근수축 시 마이오신(굵은 필라멘트)과 액틴(가는 필라멘트)이 어떻게 상호작용하여 근절 길이가 줄어드는지 설명할 수 있나요?'
+          },
+          {
+            id: 's3',
+            conceptTag: 'Ca2+·트로포닌·트로포미오신',
+            prompt: '칼슘 이온(Ca2+)이 트로포닌에 결합한 뒤 트로포미오신이 이동하여 액틴 결합부위가 드러나는 과정을 교재 없이 말할 수 있나요?'
+          },
+          {
+            id: 's4',
+            conceptTag: '흥분-수축 연결 순서',
+            prompt: '활동전위 → T세관 → 근소포체(SR) Ca2+ 유리 → 교차다리 형성 및 활주로 이어지는 흥분-수축 연결 순서를 막힘없이 말할 수 있나요?'
+          },
+          {
+            id: 's5',
+            conceptTag: '수축 에너지(ATP) 역할',
+            prompt: '근수축 과정에서 ATP 가수분해 에너지가 교차다리 형성 및 활주(sliding)에 어떻게 관여하는지 설명할 수 있나요?'
+          }
+        ],
+        quizzesByTier: {
+          low: [
+            {
+              id: 'q1',
+              conceptTag: '근절(sarcomere) 구조와 띠 변화',
+              linkedSurveyId: 's1',
+              typeLabel: '핵심 개념 인출형',
+              prompt: '근수축이 일어날 때 근절 내 각 띠의 길이 변화로 옳은 것은?',
+              options: [
+                'I대와 H대는 짧아지고, A대의 길이는 변하지 않는다',
+                'A대와 I대가 짧아지고, H대의 길이는 변하지 않는다',
+                'A대, I대, H대 모두 같은 비율로 짧아진다',
+                'I대와 H대가 길어지고, A대는 짧아진다'
+              ],
+              answerIndex: 0,
+              pathway: '근수축 → 액틴 활주 진입 → I대·H대 길이 감소 / A대(마이오신 길이) 유지',
+              explanation: 'A대는 굵은 필라멘트인 마이오신의 길이에 해당하므로 수축 시 길이가 변하지 않고, 액틴이 안쪽으로 미끄러져 들어가며 I대와 H대가 짧아집니다.'
+            },
+            {
+              id: 'q2',
+              conceptTag: '액틴·마이오신 활주설',
+              linkedSurveyId: 's2',
+              typeLabel: '필라멘트 구분형',
+              prompt: '근원섬유의 수축 단위인 근절에서 굵은 필라멘트와 가는 필라멘트를 바르게 짝지은 것은?',
+              options: [
+                '굵은 필라멘트: 마이오신(myosin) / 가는 필라멘트: 액틴(actin)',
+                '굵은 필라멘트: 액틴(actin) / 가는 필라멘트: 마이오신(myosin)',
+                '굵은 필라멘트: 트로포닌 / 가는 필라멘트: 마이오신',
+                '굵은 필라멘트: 트로포미오신 / 가는 필라멘트: 액틴'
+              ],
+              answerIndex: 0,
+              pathway: '근절(sarcomere) = 굵은 필라멘트(마이오신) + 가는 필라멘트(액틴)',
+              explanation: '근절 내에서 마이오신은 굵은 필라멘트, 액틴은 가는 필라멘트를 구성합니다.'
+            },
+            {
+              id: 'q3',
+              conceptTag: '흥분-수축 연결 순서',
+              linkedSurveyId: 's4',
+              typeLabel: '인과 순서 인출형',
+              prompt: '흥분-수축 연결(excitation-contraction coupling)의 초기 단계 순서로 알맞은 것은?',
+              options: [
+                '활동전위 발생 → T세관 전달 → 근소포체(SR)에서 Ca2+ 유리',
+                'Ca2+ 유리 → 활동전위 발생 → T세관 전달',
+                'T세관 전달 → 교차다리 형성 → 활동전위 발생',
+                '근소포체 Ca2+ 흡수 → 활동전위 발생 → 교차다리 형성'
+              ],
+              answerIndex: 0,
+              pathway: '활동전위 → T세관 전달 → 근소포체(SR) Ca2+ 유리 → 트로포닌 결합',
+              explanation: '신경 자극에 의한 활동전위가 T세관을 타고 전달되면서 근소포체(SR)로부터 칼슘 이온(Ca2+)이 유리됩니다.'
+            },
+            {
+              id: 'q4',
+              conceptTag: 'Ca2+·트로포닌·트로포미오신',
+              linkedSurveyId: 's3',
+              typeLabel: '조절 단백질 기능형',
+              prompt: '칼슘 이온(Ca2+)이 결합하여 트로포미오신의 위치 이동을 유도하는 조절 단백질은?',
+              options: [
+                '트로포닌(troponin)',
+                '마이오신(myosin)',
+                '근초(sarcolemma)',
+                'Z선(Z-disc)'
+              ],
+              answerIndex: 0,
+              pathway: 'Ca2+ 유리 → 트로포닌(troponin) 결합 → 트로포미오신 이동 → 액틴 결합부위 노출',
+              explanation: '유리된 칼슘 이온이 트로포닌에 결합하면 구조 변화가 일어나 트로포미오신이 이동하고 액틴의 마이오신 결합부위가 노출됩니다.'
+            }
+          ],
+          mid: [
+            {
+              id: 'q1',
+              conceptTag: '근절(sarcomere) 구조와 띠 변화',
+              linkedSurveyId: 's1',
+              typeLabel: '기전 비교형',
+              prompt: '근수축 시 A대 길이가 변하지 않는 이유를 가장 정확히 설명한 것은?',
+              options: [
+                'A대는 마이오신 필라멘트의 길이에 해당하며, 필라멘트 자체 길이는 짧아지지 않기 때문',
+                'A대는 액틴만으로 이루어져 수축 시 늘어나기 때문',
+                '근수축 시 마이오신이 분해되어 사라지기 때문',
+                'H대가 늘어나면서 A대 변화를 상쇄하기 때문'
+              ],
+              answerIndex: 0,
+              pathway: '마이오신 길이 불변 → A대 길이 불변 / 액틴 활주 진입 → I대·H대 단축',
+              explanation: '활주설에서 필라멘트 자체의 길이는 변하지 않고 액틴이 마이오신 사이로 미끄러져 들어가므로, 마이오신 길이에 해당하는 A대는 일정하게 유지됩니다.'
+            },
+            {
+              id: 'q2',
+              conceptTag: 'Ca2+·트로포닌·트로포미오신',
+              linkedSurveyId: 's3',
+              typeLabel: '단계 연결형',
+              prompt: '트로포미오신이 이동한 직후 이어지는 핵심 사건으로 옳은 것은?',
+              options: [
+                '액틴의 결합부위가 노출되어 마이오신 머리가 교차다리(cross-bridge)를 형성한다',
+                '근소포체가 칼슘 이온을 모두 재흡수하여 이완된다',
+                'T세관이 소실되어 활동전위가 차단된다',
+                'A대가 사라지고 I대만 남는다'
+              ],
+              answerIndex: 0,
+              pathway: '트로포미오신 이동 → 액틴 결합부위 노출 → 교차다리(cross-bridge) 형성 및 활주',
+              explanation: '트로포미오신이 액틴의 결합부위를 가리던 위치에서 물러나야 마이오신 머리가 액틴과 결합해 교차다리를 형성할 수 있습니다.'
+            },
+            {
+              id: 'q3',
+              conceptTag: '흥분-수축 연결 순서',
+              linkedSurveyId: 's4',
+              typeLabel: '순서 검증형',
+              prompt: '다음 중 흥분-수축 연결 과정에서 가장 늦게 일어나는 단계는?',
+              options: [
+                '교차다리 형성 및 활주(sliding) 발생',
+                '근섬유막의 활동전위 발생',
+                'T세관을 통한 흥분 전달',
+                '근소포체로부터 칼슘 이온 유리'
+              ],
+              answerIndex: 0,
+              pathway: '활동전위 → T세관 → SR Ca2+ 유리 → 트로포닌·트로포미오신 → 교차다리 형성·활주',
+              explanation: '전기적 흥분이 T세관과 근소포체를 거쳐 칼슘을 유출시킨 뒤, 조절 단백질 이동을 거쳐 교차다리 형성과 활주가 일어납니다.'
+            },
+            {
+              id: 'q4',
+              conceptTag: '수축 에너지(ATP) 역할',
+              linkedSurveyId: 's5',
+              typeLabel: '기전 이해형',
+              prompt: '근수축과 교차다리 주기에서 ATP 가수분해 에너지의 역할로 알맞은 것은?',
+              options: [
+                '교차다리 형성 및 필라멘트 활주(sliding) 등 수축 주기 진행에 에너지를 제공한다',
+                'I대와 H대를 영구적으로 소멸시킨다',
+                '트로포닌을 마이오신으로 전환한다',
+                '활동전위 발생을 억제한다'
+              ],
+              answerIndex: 0,
+              pathway: 'ATP 가수분해 에너지 → 교차다리 형성·활주 주기 구동',
+              explanation: 'ATP 가수분해에서 나오는 에너지는 마이오신 머리의 작동과 교차다리 주기를 진행시켜 근수축을 유지하는 데 쓰입니다.'
+            }
+          ],
+          high: [
+            {
+              id: 'q1',
+              conceptTag: 'Ca2+·트로포닌·트로포미오신',
+              linkedSurveyId: 's3',
+              typeLabel: '병태생리·기전 추론형',
+              prompt: '세포외액 또는 근소포체의 칼슘 이온(Ca2+) 유리가 현저히 차단된다면 근수축 과정에서 가장 먼저 막히는 단계는?',
+              options: [
+                'Ca2+의 트로포닌 결합 및 트로포미오신의 이동(액틴 결합부위 노출)',
+                '근절 양 끝 Z선의 융합',
+                'A대 길이의 50% 감소',
+                '활동전위 발생 자체의 소멸'
+              ],
+              answerIndex: 0,
+              pathway: 'Ca2+ 유리 차단 → 트로포닌 결합 불가 → 트로포미오신 이동 실패 → 교차다리 형성 저하',
+              explanation: '칼슘 이온은 트로포닌에 결합해 트로포미오신을 밀어내는 스위치 역할을 하므로, Ca2+ 공급이 부족하면 교차다리 형성이 원활하지 못합니다.'
+            },
+            {
+              id: 'q2',
+              conceptTag: '근절(sarcomere) 구조와 띠 변화',
+              linkedSurveyId: 's1',
+              typeLabel: '해석 오류 교정형',
+              prompt: '한 학생이 "근육이 강하게 수축하면 마이오신 필라멘트 자체가 짧아져 A대 길이도 줄어든다"고 설명했다. 가장 적절한 피드백은?',
+              options: [
+                '활주설에 따라 필라멘트 길이는 변하지 않고 액틴이 미끄러져 들어가므로 I대와 H대가 줄고 A대 길이는 유지된다',
+                '수축이 강할 때는 A대만 줄어들고 I대는 늘어난다',
+                '근수축 시 마이오신이 액틴 안으로 들어가 길이가 절반이 된다',
+                'A대는 수축과 무관하게 항상 사라진다'
+              ],
+              answerIndex: 0,
+              pathway: '오개념(A대 단축) 교정 → 활주설: A대 길이 불변, I대·H대 길이 감소',
+              explanation: '근수축은 필라멘트 길이 단축이 아니라 필라멘트 간 활주(sliding)로 일어나므로 A대 길이는 변하지 않습니다.'
+            },
+            {
+              id: 'q3',
+              conceptTag: '흥분-수축 연결 순서',
+              linkedSurveyId: 's4',
+              typeLabel: '단계별 인과 추론형',
+              prompt: '흥분-수축 연결에서 활동전위가 T세관을 따라 전달된 직후와 교차다리 활주 사이의 연결 고리를 바르게 연결한 것은?',
+              options: [
+                '근소포체(SR) Ca2+ 유리 → 트로포닌 결합 → 트로포미오신 이동 → 교차다리 형성·활주',
+                '트로포미오신 이동 → SR Ca2+ 유리 → 활동전위 재발생',
+                '교차다리 형성 → T세관 차단 → Ca2+ 유리',
+                'I대 소실 → 활동전위 소멸 → Ca2+ 유리'
+              ],
+              answerIndex: 0,
+              pathway: 'T세관 전달 → SR Ca2+ 유리 → 트로포닌 결합 → 트로포미오신 이동 → 교차다리 형성·활주',
+              explanation: 'T세관 흥분 전달 이후 SR에서 Ca2+가 유리되고, 트로포닌-트로포미오신 조절을 거쳐 교차다리 형성 및 활주가 이어집니다.'
+            },
+            {
+              id: 'q4',
+              conceptTag: '수축 에너지(ATP) 역할',
+              linkedSurveyId: 's5',
+              typeLabel: '종합 기전 적용형',
+              prompt: '근절 수축과 이완 조절을 종합할 때, ATP 에너지와 칼슘(Ca2+) 조절 기전이 함께 작동해야 하는 이유로 알맞은 것은?',
+              options: [
+                'Ca2+가 결합부위를 열어 조절하고 ATP 에너지가 교차다리 형성·활주 주기를 구동하기 때문',
+                'ATP가 칼슘 이온을 트로포닌으로 바꾸기 때문',
+                '칼슘 이온이 ATP 없이도 무한정 에너지를 생성하기 때문',
+                'A대 길이를 늘리기 위해 ATP가 소모되기 때문'
+              ],
+              answerIndex: 0,
+              pathway: 'Ca2+ 조절(결합부위 노출) + ATP 에너지(교차다리·활주 구동) = 정상 근수축',
+              explanation: '액틴 결합부위가 열려야 하고 동시에 ATP 기반의 교차다리 작용이 일어나야 효과적인 근수축이 이루어집니다.'
+            }
+          ]
+        },
+        retestQuestions: [
+          {
+            id: 'r1',
+            conceptTag: '근절(sarcomere) 띠 길이 변화',
+            prompt: '[재검증 1] 근수축 시 근절 내 I대, H대, A대의 변화로 옳은 것은?',
+            options: [
+              'I대와 H대는 짧아지고, A대의 길이는 변하지 않는다',
+              'A대와 H대가 짧아지고, I대의 길이는 변하지 않는다',
+              'A대 길이가 짧아지고, I대와 H대는 길어진다',
+              '세 부위 모두 길이가 늘어난다'
+            ],
+            answerIndex: 0,
+            pathway: '활주(sliding) 발생 → I대·H대 감소, A대 길이 불변',
+            explanation: '마이오신 필라멘트 길이가 유지되므로 A대 길이는 변하지 않고, 액틴이 진입하며 I대와 H대가 짧아집니다.'
+          },
+          {
+            id: 'r2',
+            conceptTag: 'Ca2+·트로포닌·트로포미오신 연쇄',
+            prompt: '[재검증 2] 근소포체에서 유리된 칼슘 이온(Ca2+) 이후 일어나는 변화로 옳은 것은?',
+            options: [
+              'Ca2+가 트로포닌에 결합 → 트로포미오신 이동 → 액틴 결합부위 노출 및 교차다리 형성',
+              'Ca2+가 마이오신을 분해 → A대 소실 → 근이완',
+              'Ca2+가 트로포미오신을 고정 → 결합부위 영구 차단',
+              'Ca2+가 T세관을 폐쇄 → 활동전위 소멸'
+            ],
+            answerIndex: 0,
+            pathway: 'SR Ca2+ 유리 → 트로포닌 결합 → 트로포미오신 이동 → 교차다리 형성·활주',
+            explanation: '칼슘 이온이 트로포닌에 결합하면 트로포미오신이 이동해 액틴 결합부위가 노출되고 교차다리가 형성됩니다.'
+          }
+        ]
+      };
+    }
+
+    // 자유 입력 교재에서도 핵심 개념/기전을 추출해 맞춤형 진단·퀴즈 생성
+    function analyzeCustomTextbook(rawText) {
+      const cleaned = rawText.replace(/\s+/g, ' ').trim();
+      if (!cleaned) {
+        return buildCuratedPackage('muscle');
+      }
+
+      // 큐레이션 샘플과 유사한지 확인
+      if (cleaned.includes('근절') && cleaned.includes('마이오신')) {
+        return buildCuratedPackage('muscle');
+      }
+      if (cleaned.includes('좌심부전') && cleaned.includes('우심부전')) {
+        return buildCuratedPackage('hf');
+      }
+
+      // 일반 교재 텍스트에서 제목 및 주요 명사구/문장 추출
+      const titleMatch = rawText.match(/^\[([^\]]+)\]/);
+      const firstLine = rawText.split('\n').map((s) => s.trim()).find(Boolean) || '입력 교재 단원';
+      const title = titleMatch ? titleMatch[1] : firstLine.replace(/^\[|\]$/g, '').slice(0, 28);
+
+      const sentences = cleaned
+        .split(/(?<=[.!?다요함])\s+/)
+        .map((s) => s.trim())
+        .filter((s) => s.length >= 12);
+
+      // 의학/간호/생리학 핵심 용어 후보 추출
+      const termMatches = cleaned.match(/[가-힣A-Za-z0-9·-]{2,18}(?:\([A-Za-z0-9+\-\s]+\))?/g) || [];
+      const stopWords = new Set(['있는', '하는', '되는', '통해', '따라', '경우', '대한', '이유', '과정', '단계', '구조', '기능', '설명', '증상', '간호', '발생', '나타난다', '한다', '이다']);
+      const uniqueConcepts = [];
+      for (const t of termMatches) {
+        const norm = t.trim();
+        if (norm.length >= 2 && !stopWords.has(norm) && !uniqueConcepts.includes(norm)) {
+          uniqueConcepts.push(norm);
+        }
+        if (uniqueConcepts.length >= 4) break;
+      }
+      while (uniqueConcepts.length < 4) {
+        uniqueConcepts.push(`${title} 핵심 개념 ${uniqueConcepts.length + 1}`);
+      }
+
+      const sPick = (idx) => sentences[idx % Math.max(sentences.length, 1)] || `${title}의 핵심 내용`;
+
+      const surveyQuestions = [
+        {
+          id: 's1',
+          conceptTag: uniqueConcepts[0],
+          prompt: `"${uniqueConcepts[0]}" 개념의 핵심 정의와 역할을 교재 없이 스스로 설명할 수 있나요?`
+        },
+        {
+          id: 's2',
+          conceptTag: uniqueConcepts[1],
+          prompt: `"${uniqueConcepts[1]}"과(와) 관련된 기전이나 특징을 다른 개념과 혼동하지 않고 구분할 수 있나요?`
+        },
+        {
+          id: 's3',
+          conceptTag: uniqueConcepts[2],
+          prompt: `"${uniqueConcepts[2]}"가 작용하거나 변화하는 순서/인과관계를 논리적으로 말할 수 있나요?`
+        },
+        {
+          id: 's4',
+          conceptTag: uniqueConcepts[3],
+          prompt: `"${uniqueConcepts[3]}"이 실제 상황이나 문제 해결에 어떻게 적용되는지 설명할 수 있나요?`
+        },
+        {
+          id: 's5',
+          conceptTag: `${title} 핵심 흐름`,
+          prompt: `입력한 교재 본문("${sPick(0).slice(0, 42)}...")의 전체 흐름을 백지에 요약할 수 있나요?`
+        }
+      ];
+
+      const makeQuizSet = (tierPrefix) => [
+        {
+          id: 'q1',
+          conceptTag: uniqueConcepts[0],
+          linkedSurveyId: 's1',
+          typeLabel: `${tierPrefix} 개념 인출형`,
+          prompt: `"${uniqueConcepts[0]}" 학습 시 가장 먼저 점검해야 할 핵심 포인트로 알맞은 것은?`,
+          options: [
+            `교재 본문에서 "${uniqueConcepts[0]}"의 정확한 정의와 역할을 구분해 기억하는 것`,
+            '용어 철자만 외우고 기전이나 인과관계는 생략하는 것',
+            '관련 없는 다른 단원의 증상과 섞어 암기하는 것',
+            '예시 없이 단어만 눈으로 훑어보는 것'
+          ],
+          answerIndex: 0,
+          pathway: `${uniqueConcepts[0]} 정의 확인 → 기전·연관 요소 연결 → 백지 인출 검증`,
+          explanation: `"${uniqueConcepts[0]}"의 정확한 정의와 역할을 먼저 잡아야 이후 기전이나 응용 문제를 정확히 풀 수 있습니다.`
+        },
+        {
+          id: 'q2',
+          conceptTag: uniqueConcepts[1],
+          linkedSurveyId: 's2',
+          typeLabel: `${tierPrefix} 개념 비교형`,
+          prompt: `"${uniqueConcepts[1]}"을(를) 학습할 때 흔히 생기는 메타인지 착각은 무엇인가요?`,
+          options: [
+            '본문을 다시 읽을 때 익숙해서 완전히 이해했다고 착각하지만 실제 설명·적용은 못하는 상태',
+            '스스로 백지에 설명해 보며 부족한 부분을 미리 찾아내는 상태',
+            '오답 원인을 분석해 개념 간 차이를 정리하는 상태',
+            '확신도가 낮은 문항을 표시해 집중 복습하는 상태'
+          ],
+          answerIndex: 0,
+          pathway: `익숙함 착각(재독) 경계 → ${uniqueConcepts[1]} 백지 설명 → 실제 정오답 확인`,
+          explanation: '눈에 익은 것과 스스로 인출해 설명하는 것은 다릅니다. 퀴즈와 백지 설명으로 실제 인출력을 확인해야 합니다.'
+        },
+        {
+          id: 'q3',
+          conceptTag: uniqueConcepts[2],
+          linkedSurveyId: 's3',
+          typeLabel: `${tierPrefix} 기전·흐름형`,
+          prompt: `"${uniqueConcepts[2]}" 관련 내용을 학습할 때 가장 효과적인 복습 방법은?`,
+          options: [
+            '단계나 인과관계를 화살표 흐름으로 직접 적어보며 빠진 단계를 확인하기',
+            '밑줄만 긋고 소리 내어 설명하지 않기',
+            '정답 해설을 먼저 본 뒤 문제 풀기',
+            '어려운 부분은 건너뛰기'
+          ],
+          answerIndex: 0,
+          pathway: `${uniqueConcepts[2]} 단계·인과 구조화 → 화살표 흐름 작성 → 누락 단계 보완`,
+          explanation: '인과관계나 단계 흐름을 직접 써보면 어느 연결 고리에서 막히는지 명확히 드러납니다.'
+        },
+        {
+          id: 'q4',
+          conceptTag: uniqueConcepts[3],
+          linkedSurveyId: 's4',
+          typeLabel: `${tierPrefix} 적용·점검형`,
+          prompt: `"${uniqueConcepts[3]}"에 대해 '100% 확신'했으나 틀린 문제가 나왔다면 가장 적절한 대처는?`,
+          options: [
+            '해당 개념의 전제 조건이나 예외 상황을 오답 노트에 기록하고 재검증하기',
+            '확신이 있었으니 우연한 실수로 넘기기',
+            '해당 개념을 복습 목록에서 제외하기',
+            '예상 정답률만 높여서 다시 입력하기'
+          ],
+          answerIndex: 0,
+          pathway: '고확신 오답 포착 → 오개념 원인 기록 → 재검증 퀴즈로 교정 확인',
+          explanation: '높은 확신을 가졌는데 틀린 문항은 "잘 알고 있다고 착각한 핵심 오개념"일 가능성이 높으므로 최우선 교정 대상입니다.'
+        }
+      ];
+
+      return {
+        title,
+        concepts: uniqueConcepts,
+        surveyQuestions,
+        quizzesByTier: {
+          low: makeQuizSet('기초 인출'),
+          mid: makeQuizSet('기전 연결'),
+          high: makeQuizSet('심화 추론')
+        },
+        retestQuestions: [
+          {
+            id: 'r1',
+            conceptTag: uniqueConcepts[0],
+            prompt: `[재검증 1] "${uniqueConcepts[0]}" 및 "${uniqueConcepts[1]}" 학습 후 메타인지 교정 원칙으로 옳은 것은?`,
+            options: [
+              '익숙함(재독)이 아니라 실제 인출 정확도와 확신도의 일치 여부를 기준으로 이해를 점검한다',
+              '교재를 여러 번 읽기만 하면 인출 연습은 필요 없다',
+              '틀린 문제의 해설만 읽고 넘기면 충분하다',
+              '예상 정답률은 항상 100%로 유지하는 것이 좋다'
+            ],
+            answerIndex: 0,
+            pathway: '재독 의존 감소 → 인출 정확도·확신도 캘리브레이션 확인',
+            explanation: '메타인지 정확도를 높이려면 주관적 익숙함이 아니라 실제 인출 결과와 확신도의 차이를 점검해야 합니다.'
+          },
+          {
+            id: 'r2',
+            conceptTag: uniqueConcepts[2],
+            prompt: `[재검증 2] "${uniqueConcepts[2]}"·"${uniqueConcepts[3]}"의 장기 기억 정착을 위해 권장되는 학습 전략은?`,
+            options: [
+              '읽기 비중을 줄이고 백지 인출·오답 교정 비중을 높여 반복 검증한다',
+              '시험 전날 밤새워 한 번만 훑어본다',
+              '확신이 높은 개념만 반복한다',
+              '오답 노트를 작성하지 않는다'
+            ],
+            answerIndex: 0,
+            pathway: '백지 인출 복습 확대 → 취약 기전 재검증 → 메타인지 오차 축소',
+            explanation: '백지 인출과 오답 교정을 결합할 때 실제 시험 상황에서의 인출 능력과 자기 예측의 정확도가 함께 높아집니다.'
+          }
+        ]
+      };
+    }
+
+    function applyTextbookAnalysis(pkg, isCustom = false) {
+      state.topicTitle = pkg.title;
+      state.extractedConcepts = pkg.concepts;
+      state.surveyQuestions = pkg.surveyQuestions;
+      state.retestQuestions = pkg.retestQuestions;
+      state.surveyAnswers = {};
+      state.quizSubmitted = false;
+      state.retestSubmitted = false;
+
+      document.getElementById('header-topic-badge').textContent = `현재 교재: ${pkg.title}`;
+      document.getElementById('analysis-mode-badge').textContent = isCustom
+        ? `사용자 교재 "${pkg.title}" 맞춤형 문항 생성 완료`
+        : `AI 개념 및 기전 흐름 추출 완료 (${pkg.title})`;
+
+      renderConceptTags();
+      renderSurveyQuestions();
+      document.getElementById('stage1-result-card').classList.add('hidden');
+    }
+
+    // =========================================================================
+    // 5. 1단계 렌더링 및 진단 계산
+    // =========================================================================
+    function updateCharCount() {
+      const val = document.getElementById('textbook-input').value;
+      document.getElementById('textbook-char-count').textContent = `${val.length}자 입력됨`;
+    }
+
+    function updateSampleButtonStyles() {
+      const btnMuscle = document.getElementById('btn-sample-muscle');
+      const btnHf = document.getElementById('btn-sample-hf');
+      const activeCls = ['bg-teal-600', 'text-white', 'border-teal-600', 'shadow-sm'];
+      const inactiveCls = ['bg-white', 'text-slate-700', 'border-slate-300', 'hover:bg-slate-50'];
+
+      [btnMuscle, btnHf].forEach((b) => {
+        b.classList.remove(...activeCls, ...inactiveCls);
+      });
+
+      if (state.activeSampleKey === 'muscle') {
+        btnMuscle.classList.add(...activeCls);
+        btnHf.classList.add(...inactiveCls);
+      } else if (state.activeSampleKey === 'hf') {
+        btnHf.classList.add(...activeCls);
+        btnMuscle.classList.add(...inactiveCls);
+      } else {
+        btnMuscle.classList.add(...inactiveCls);
+        btnHf.classList.add(...inactiveCls);
+      }
+    }
+
+    function renderConceptTags() {
+      const container = document.getElementById('extracted-concept-tags');
+      container.innerHTML = state.extractedConcepts
+        .map(
+          (c, idx) => `
+          <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold bg-white text-slate-800 border border-slate-300 shadow-2xs">
+            <span class="w-4 h-4 rounded-full bg-teal-600 text-white text-[10px] flex items-center justify-center">${idx + 1}</span>
+            <span>${c}</span>
+          </span>`
+        )
+        .join('');
+    }
+
+    function renderSurveyQuestions() {
+      const container = document.getElementById('survey-questions-container');
+      container.innerHTML = state.surveyQuestions
+        .map((q, idx) => {
+          const selectedVal = state.surveyAnswers[q.id];
+          const radiosHtml = LIKERT_OPTIONS.map((opt) => {
+            const checked = selectedVal === opt.value ? 'checked' : '';
+            const activeCard =
+              selectedVal === opt.value
+                ? 'border-teal-600 bg-teal-50/90 text-teal-950 ring-1 ring-teal-500'
+                : 'border-slate-200 bg-white text-slate-700 hover:border-teal-300 hover:bg-slate-50';
+            return `
+              <label class="cursor-pointer flex items-center gap-2 p-2.5 rounded-xl border text-xs transition ${activeCard}">
+                <input type="radio" name="survey_${q.id}" value="${opt.value}" ${checked} class="accent-teal-600 shrink-0" />
+                <span class="font-semibold leading-snug">${opt.label}</span>
+              </label>`;
+          }).join('');
+
+          return `
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/40">
+              <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                <span class="text-xs font-extrabold text-teal-700">진단 문항 ${idx + 1} / 5</span>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  핵심 개념: ${q.conceptTag}
+                </span>
+              </div>
+              <p class="text-sm font-bold text-slate-900 leading-snug mb-3">${q.prompt}</p>
+              <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-2">${radiosHtml}</div>
+            </div>`;
+        })
+        .join('');
+
+      container.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          const qId = e.target.name.replace('survey_', '');
+          state.surveyAnswers[qId] = Number(e.target.value);
+          document.getElementById('stage1-validation-msg').classList.add('hidden');
+          renderSurveyQuestions();
+        });
+      });
+    }
+
+    function computeTierFromScore(score) {
+      if (score <= 12) return 'low';
+      if (score <= 18) return 'mid';
+      return 'high';
+    }
+
+    function renderStage1Result(overrideTier = null) {
+      const total = Object.values(state.surveyAnswers).reduce((acc, v) => acc + Number(v || 0), 0);
+      state.diagScore = total;
+      const tier = overrideTier || computeTierFromScore(total);
+      state.assignedTier = tier;
+
+      const resultCard = document.getElementById('stage1-result-card');
+      resultCard.classList.remove('hidden');
+
+      const scoreBadge = document.getElementById('diag-score-badge');
+      scoreBadge.textContent = `총점 ${total} / 25점`;
+
+      document.getElementById('diag-predicted-val').textContent = `${state.preConfidence}%`;
+      document.getElementById('override-tier-select').value = tier;
+
+      const tierTitle = document.getElementById('diag-tier-title');
+      const descEl = document.getElementById('diag-description');
+      const prescEl = document.getElementById('diag-prescription');
+
+      scoreBadge.classList.remove('bg-amber-100', 'text-amber-800', 'bg-indigo-100', 'text-indigo-800', 'bg-emerald-100', 'text-emerald-800');
+
+      if (tier === 'low') {
+        tierTitle.textContent = '저메타인지군 · 핵심 용어·인과 순서 점검 필요';
+        scoreBadge.classList.add('bg-amber-100', 'text-amber-800');
+        descEl.textContent = `자가평가 합계가 ${total}점(25점 만점)이며 사전 예상 정답률은 ${state.preConfidence}%입니다. 교재의 용어나 기전 흐름을 백지에서 꺼내는 데 아직 공백이 있으며, 예상 정답률이 높다면 '익숙함의 착각' 위험이 큽니다.`;
+        prescEl.textContent = `2단계에서 [${state.topicTitle}]의 핵심 용어와 인과 순서(화살표 흐름)를 직접 인출하는 기초 인출형 4문항과 문항별 확신도를 점검합니다.`;
+      } else if (tier === 'mid') {
+        tierTitle.textContent = '중메타인지군 · 개념 간 연결·구분 검증 단계';
+        scoreBadge.classList.add('bg-indigo-100', 'text-indigo-800');
+        descEl.textContent = `자가평가 합계가 ${total}점(25점 만점)이며 사전 예상 정답률은 ${state.preConfidence}%입니다. 기본 개념은 잡혀 있으나 세부 기전 연결이나 유사 개념 비교에서 정교한 검증이 필요한 구간입니다.`;
+        prescEl.textContent = `2단계에서 [${state.topicTitle}]의 기전 비교 및 단계 연결형 4문항을 풀며 실제 정답률과 자기 확신도의 일치도를 검증합니다.`;
+      } else {
+        tierTitle.textContent = '고메타인지군 · 심화 적용·오개념 함정 검증 단계';
+        scoreBadge.classList.add('bg-emerald-100', 'text-emerald-800');
+        descEl.textContent = `자가평가 합계가 ${total}점(25점 만점)이며 사전 예상 정답률은 ${state.preConfidence}%입니다. 스스로 이해도가 높다고 평가하셨습니다. 고메타인지군일수록 '아는 것 같은 착각'이나 세부 조건 함정을 놓치지 않는지 실제 문제로 확인하는 것이 중요합니다.`;
+        prescEl.textContent = `2단계에서 [${state.topicTitle}]의 기전 추론 및 오개념 교정형 4문항을 진행하고, 확신도와 실제 정오답을 교차 분석합니다.`;
+      }
+
+      const subList = document.getElementById('diag-subscores');
+      subList.innerHTML = state.surveyQuestions
+        .map((q, idx) => {
+          const val = state.surveyAnswers[q.id] || 0;
+          return `
+            <li class="flex items-center justify-between gap-2 py-1 border-b border-slate-100 last:border-b-0">
+              <span class="truncate font-medium text-slate-700">${idx + 1}. ${q.conceptTag}</span>
+              <span class="font-extrabold text-teal-700 shrink-0">${val}점</span>
+            </li>`;
+        })
+        .join('');
+    }
+
+    // =========================================================================
+    // 6. 2단계 렌더링: 수준별 퀴즈 + 캘리브레이션 + 개념 교차 분석 + 오답 노트
+    // =========================================================================
+    function buildQuizSetForCurrentState() {
+      const pkg = buildCuratedPackage(state.activeSampleKey);
+      if (pkg.title === state.topicTitle && !state.textbookText.includes('임의')) {
+        // 사용자 수정 텍스트가 있으면 analyzeCustomTextbook 결과 사용
+        const customCheck = analyzeCustomTextbook(state.textbookText);
+        return customCheck.quizzesByTier[state.assignedTier] || customCheck.quizzesByTier.low;
+      }
+      const analyzed = analyzeCustomTextbook(state.textbookText);
+      return analyzed.quizzesByTier[state.assignedTier] || analyzed.quizzesByTier.low;
+    }
+
+    function renderStage2Quiz() {
+      state.quizQuestions = buildQuizSetForCurrentState();
+      state.quizAnswers = {};
+      state.quizConfidences = {};
+      state.quizSubmitted = false;
+
+      const tierNames = {
+        low: '저메타인지군 맞춤형 (핵심·순서 인출)',
+        mid: '중메타인지군 맞춤형 (기전·비교 연결)',
+        high: '고메타인지군 맞춤형 (심화 추론·오개념 검증)'
+      };
+
+      document.getElementById('stage2-tier-badge').textContent = tierNames[state.assignedTier] || '맞춤형 퀴즈';
+      document.getElementById('stage2-quiz-title').textContent = `[${state.topicTitle}] 수준별 인출 퀴즈 (4문항)`;
+      document.getElementById('stage2-pre-pred').textContent = `${state.preConfidence}%`;
+      document.getElementById('quiz-submit-bar').classList.remove('hidden');
+      document.getElementById('stage2-feedback-section').classList.add('hidden');
+      document.getElementById('stage2-validation-msg').classList.add('hidden');
+
+      const container = document.getElementById('quiz-questions-container');
+      container.innerHTML = state.quizQuestions
+        .map((q, idx) => {
+          const optsHtml = q.options
+            .map((optText, optIdx) => {
+              const checked = state.quizAnswers[q.id] === optIdx ? 'checked' : '';
+              const activeCls =
+                state.quizAnswers[q.id] === optIdx
+                  ? 'border-teal-600 bg-teal-50/80 text-teal-950 font-bold'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+              return `
+                <label class="cursor-pointer flex items-start gap-2.5 p-3 rounded-xl border text-xs sm:text-sm transition ${activeCls}">
+                  <input type="radio" name="quiz_ans_${q.id}" value="${optIdx}" ${checked} class="mt-0.5 accent-teal-600 shrink-0" />
+                  <span>${optText}</span>
+                </label>`;
+            })
+            .join('');
+
+          const confHtml = CONFIDENCE_OPTIONS.map((cOpt) => {
+            const checked = state.quizConfidences[q.id] === cOpt.value ? 'checked' : '';
+            const activeCls =
+              state.quizConfidences[q.id] === cOpt.value
+                ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+            return `
+              <label class="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs transition ${activeCls}">
+                <input type="radio" name="quiz_conf_${q.id}" value="${cOpt.value}" ${checked} class="accent-indigo-600 shrink-0" />
+                <span>${cOpt.label}</span>
+              </label>`;
+          }).join('');
+
+          return `
+            <div class="bg-white rounded-2xl border border-slate-200 p-5 sm:p-6 shadow-sm">
+              <div class="flex items-center justify-between gap-2 flex-wrap mb-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-md text-xs font-extrabold bg-slate-900 text-white">문항 ${idx + 1}</span>
+                  <span class="text-xs font-bold text-teal-700">${q.typeLabel}</span>
+                </div>
+                <span class="px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-indigo-50 text-indigo-700 border border-indigo-100">
+                  연계 개념: ${q.conceptTag}
+                </span>
+              </div>
+              <p class="text-sm sm:text-base font-bold text-slate-900 leading-snug mb-3.5">${q.prompt}</p>
+              <div class="space-y-2 mb-4">${optsHtml}</div>
+
+              <div class="pt-3.5 border-t border-slate-100">
+                <div class="text-xs font-extrabold text-indigo-900 mb-2">나의 정답 확신도 선택 (필수)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${confHtml}</div>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      container.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          if (e.target.name.startsWith('quiz_ans_')) {
+            const qId = e.target.name.replace('quiz_ans_', '');
+            state.quizAnswers[qId] = Number(e.target.value);
+          } else if (e.target.name.startsWith('quiz_conf_')) {
+            const qId = e.target.name.replace('quiz_conf_', '');
+            state.quizConfidences[qId] = Number(e.target.value);
+          }
+          document.getElementById('stage2-validation-msg').classList.add('hidden');
+          renderStage2Quiz();
+        });
+      });
+    }
+
+    function evaluateStage2Quiz() {
+      const totalQ = state.quizQuestions.length;
+      let correctCount = 0;
+      let illusionCount = 0;   // 100% 확신 + 오답
+      let mismatchCount = 0;   // 1단계 고평가(4~5점) + 오답
+      let luckyCount = 0;      // 확신 <= 50% + 정답
+      let masteredCount = 0;   // 100% 확신 + 정답
+
+      const details = state.quizQuestions.map((q, idx) => {
+        const chosenIdx = state.quizAnswers[q.id];
+        const conf = state.quizConfidences[q.id];
+        const isCorrect = chosenIdx === q.answerIndex;
+        const stage1Score = state.surveyAnswers[q.linkedSurveyId] || 3;
+        const isStage1Overrated = stage1Score >= 4 && !isCorrect;
+        const isHighConfWrong = conf === 100 && !isCorrect;
+        const isLowConfRight = conf <= 50 && isCorrect;
+        const isHighConfRight = conf === 100 && isCorrect;
+
+        if (isCorrect) correctCount += 1;
+        if (isHighConfWrong) illusionCount += 1;
+        if (isStage1Overrated) mismatchCount += 1;
+        if (isLowConfRight) luckyCount += 1;
+        if (isHighConfRight) masteredCount += 1;
+
+        let quadrantBadge = '';
+        if (isHighConfWrong) {
+          quadrantBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-rose-100 text-rose-800 border border-rose-200">🚨 위험 착각 (100% 확신 + 오답)</span>';
+        } else if (isStage1Overrated) {
+          quadrantBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-indigo-100 text-indigo-800 border border-indigo-200">⚠️ 설명 착각 포착 (1단계 고평가 + 오답)</span>';
+        } else if (!isCorrect) {
+          quadrantBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200">오답 · 인출 보완 필요</span>';
+        } else if (isLowConfRight) {
+          quadrantBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200">🎲 요행 정답 (낮은 확신 + 정답)</span>';
+        } else {
+          quadrantBadge = '<span class="px-2.5 py-1 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200">✅ 정답 · 캘리브레이션 일치</span>';
+        }
+
+        return {
+          index: idx + 1,
+          question: q,
+          chosenIdx,
+          conf,
+          isCorrect,
+          stage1Score,
+          isStage1Overrated,
+          quadrantBadge
+        };
+      });
+
+      const actualRate = Math.round((correctCount / totalQ) * 100);
+      const gap = actualRate - state.preConfidence; // 음수면 과대평가
+
+      state.quizSubmitted = true;
+      document.getElementById('quiz-submit-bar').classList.add('hidden');
+      document.getElementById('stage2-feedback-section').classList.remove('hidden');
+
+      document.getElementById('cal-pre-score').textContent = `${state.preConfidence}%`;
+      document.getElementById('cal-actual-score').textContent = `${actualRate}%`;
+      document.getElementById('cal-correct-count').textContent = `${totalQ}문항 중 ${correctCount}문항 정답`;
+
+      const gapCard = document.getElementById('cal-gap-card');
+      const gapVal = document.getElementById('cal-gap-value');
+      const gapDesc = document.getElementById('cal-gap-desc');
+      const statusPill = document.getElementById('calibration-status-pill');
+
+      const signGap = gap > 0 ? `+${gap}%p` : `${gap}%p`;
+      gapVal.textContent = signGap;
+
+      gapCard.classList.remove('bg-rose-50', 'border-rose-200', 'bg-emerald-50', 'border-emerald-200', 'bg-amber-50', 'border-amber-200');
+      gapVal.classList.remove('text-rose-700', 'text-emerald-700', 'text-amber-700');
+      gapDesc.classList.remove('text-rose-600', 'text-emerald-600', 'text-amber-600');
+      statusPill.classList.remove('bg-rose-100', 'text-rose-800', 'border-rose-200', 'bg-emerald-100', 'text-emerald-800', 'border-emerald-200', 'bg-amber-100', 'text-amber-800', 'border-amber-200');
+
+      if (gap < -10) {
+        gapCard.classList.add('bg-rose-50', 'border-rose-200');
+        gapVal.classList.add('text-rose-700');
+        gapDesc.classList.add('text-rose-600');
+        gapDesc.textContent = `사전 예상보다 실제 정답률이 ${Math.abs(gap)}%p 낮음 (과대평가 착각)`;
+        statusPill.textContent = '과대평가 착각 경고';
+        statusPill.classList.add('bg-rose-100', 'text-rose-800', 'border-rose-200');
+      } else if (Math.abs(gap) <= 10) {
+        gapCard.classList.add('bg-emerald-50', 'border-emerald-200');
+        gapVal.classList.add('text-emerald-700');
+        gapDesc.classList.add('text-emerald-600');
+        gapDesc.textContent = '예상 정답률과 실제 정답률이 잘 일치하는 편입니다';
+        statusPill.textContent = '메타인지 캘리브레이션 양호';
+        statusPill.classList.add('bg-emerald-100', 'text-emerald-800', 'border-emerald-200');
+      } else {
+        gapCard.classList.add('bg-amber-50', 'border-amber-200');
+        gapVal.classList.add('text-amber-700');
+        gapDesc.classList.add('text-amber-600');
+        gapDesc.textContent = `실제 정답률이 예상보다 ${gap}%p 높음 (과소평가 경향)`;
+        statusPill.textContent = '과소평가 경향 · 자신감 보완';
+        statusPill.classList.add('bg-amber-100', 'text-amber-800', 'border-amber-200');
+      }
+
+      document.getElementById('quad-illusion-count').textContent = `${illusionCount}문항`;
+      document.getElementById('quad-mismatch-count').textContent = `${mismatchCount}문항`;
+      document.getElementById('quad-lucky-count').textContent = `${luckyCount}문항`;
+      document.getElementById('quad-mastered-count').textContent = `${masteredCount}문항`;
+
+      const coachEl = document.getElementById('cal-ai-coach-msg');
+      const mismatchedNames = details.filter((d) => d.isStage1Overrated).map((d) => d.question.conceptTag);
+      const mismatchNote = mismatchedNames.length
+        ? ` 1단계 자가평가에서 4점 이상으로 높게 봤지만 실제 문제에서 틀린 개념(${mismatchedNames.join(', ')})이 포착되었습니다.`
+        : '';
+
+      if (illusionCount > 0 || gap < -10) {
+        coachEl.innerHTML = `<strong>AI 메타인지 코치 분석:</strong> 사전 예상 정답률(${state.preConfidence}%)과 실제 정답률(${actualRate}%) 사이에 <strong>${signGap}</strong> 오차가 나타났습니다.${mismatchNote} 특히 확신이 높았는데 틀린 문항은 '교재를 읽을 때의 익숙함'을 '실제 인출 능력'으로 착각한 핵심 지점입니다. 아래 오답 노트의 기전 화살표를 직접 따라 적으며 교정해 보세요.`;
+      } else {
+        coachEl.innerHTML = `<strong>AI 메타인지 코치 분석:</strong> 사전 예상(${state.preConfidence}%) 대비 실제 정답률(${actualRate}%) 오차는 <strong>${signGap}</strong>입니다.${mismatchNote} 아래 오답 노트에서 각 문항의 인과관계 흐름과 근거를 확인한 뒤 3단계 사후 재측정으로 넘어가세요.`;
+      }
+
+      const notesContainer = document.getElementById('error-notes-container');
+      notesContainer.innerHTML = details
+        .map((d) => {
+          const q = d.question;
+          const userAnswerText = q.options[d.chosenIdx] ?? '미선택';
+          const correctAnswerText = q.options[q.answerIndex];
+          const borderCls = d.isCorrect ? 'border-slate-200' : 'border-rose-300';
+
+          return `
+            <div class="bg-white rounded-2xl border-2 ${borderCls} p-5 sm:p-6 shadow-sm space-y-3">
+              <div class="flex items-start justify-between gap-3 flex-wrap">
+                <div>
+                  <div class="flex items-center gap-2 flex-wrap">
+                    <span class="text-xs font-extrabold text-slate-500">문항 ${d.index} · ${q.conceptTag}</span>
+                    <span class="text-xs font-bold text-indigo-700 bg-indigo-50 px-2 py-0.5 rounded">(1단계 자기평가: ${d.stage1Score}점 / 퀴즈 확신도: ${d.conf}%)</span>
+                  </div>
+                  <h4 class="text-sm sm:text-base font-bold text-slate-900 mt-1">${q.prompt}</h4>
+                </div>
+                ${d.quadrantBadge}
+              </div>
+
+              <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs sm:text-sm">
+                <div class="p-3 rounded-xl ${d.isCorrect ? 'bg-emerald-50/70 border border-emerald-200' : 'bg-rose-50/70 border border-rose-200'}">
+                  <span class="text-[11px] font-extrabold uppercase block mb-0.5 ${d.isCorrect ? 'text-emerald-700' : 'text-rose-700'}">내가 선택한 답</span>
+                  <span class="font-semibold text-slate-800">${userAnswerText}</span>
+                </div>
+                <div class="p-3 rounded-xl bg-teal-50/70 border border-teal-200">
+                  <span class="text-[11px] font-extrabold uppercase block mb-0.5 text-teal-800">정답</span>
+                  <span class="font-bold text-slate-900">${correctAnswerText}</span>
+                </div>
+              </div>
+
+              <div class="p-3.5 rounded-xl bg-slate-900 text-slate-100 text-xs">
+                <span class="font-extrabold text-teal-300 block mb-1">핵심 기전 흐름 (백지 인출 도식)</span>
+                <div class="font-semibold tracking-tight">${q.pathway}</div>
+              </div>
+
+              <p class="text-xs sm:text-sm text-slate-700 leading-relaxed bg-slate-50 p-3.5 rounded-xl border border-slate-200">
+                <strong class="text-slate-900">AI 해설:</strong> ${q.explanation}
+              </p>
+            </div>`;
+        })
+        .join('');
+
+      document.getElementById('stage2-feedback-section').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // 7. 3단계 렌더링: 사후 예상 정답률 + 미니 검증 퀴즈(2문항) + 성찰 + Before/After
+    // =========================================================================
+    function renderStage3Retest() {
+      state.retestAnswers = {};
+      state.retestConfidences = {};
+      state.retestSubmitted = false;
+
+      document.getElementById('post-confidence-slider').value = state.postConfidence;
+      document.getElementById('post-confidence-display').textContent = `${state.postConfidence}%`;
+      document.getElementById('stage3-validation-msg').classList.add('hidden');
+      document.getElementById('stage3-final-dashboard').classList.add('hidden');
+
+      const container = document.getElementById('retest-questions-container');
+      container.innerHTML = state.retestQuestions
+        .map((q, idx) => {
+          const optsHtml = q.options
+            .map((optText, optIdx) => {
+              const checked = state.retestAnswers[q.id] === optIdx ? 'checked' : '';
+              const activeCls =
+                state.retestAnswers[q.id] === optIdx
+                  ? 'border-teal-600 bg-teal-50/80 text-teal-950 font-bold'
+                  : 'border-slate-200 bg-white text-slate-700 hover:bg-slate-50';
+              return `
+                <label class="cursor-pointer flex items-start gap-2.5 p-3 rounded-xl border text-xs sm:text-sm transition ${activeCls}">
+                  <input type="radio" name="retest_ans_${q.id}" value="${optIdx}" ${checked} class="mt-0.5 accent-teal-600 shrink-0" />
+                  <span>${optText}</span>
+                </label>`;
+            })
+            .join('');
+
+          const confHtml = CONFIDENCE_OPTIONS.map((cOpt) => {
+            const checked = state.retestConfidences[q.id] === cOpt.value ? 'checked' : '';
+            const activeCls =
+              state.retestConfidences[q.id] === cOpt.value
+                ? 'border-indigo-600 bg-indigo-50 text-indigo-900 font-bold'
+                : 'border-slate-200 bg-white text-slate-600 hover:bg-slate-50';
+            return `
+              <label class="cursor-pointer flex items-center gap-1.5 px-3 py-2 rounded-xl border text-xs transition ${activeCls}">
+                <input type="radio" name="retest_conf_${q.id}" value="${cOpt.value}" ${checked} class="accent-indigo-600 shrink-0" />
+                <span>${cOpt.label}</span>
+              </label>`;
+          }).join('');
+
+          return `
+            <div class="p-4 sm:p-5 rounded-2xl border border-slate-200 bg-slate-50/50">
+              <div class="flex items-center justify-between gap-2 mb-2 flex-wrap">
+                <span class="text-xs font-extrabold text-indigo-700">미니 검증 ${idx + 1} / 2</span>
+                <span class="px-2.5 py-0.5 rounded-md text-[11px] font-bold bg-teal-50 text-teal-700 border border-teal-200">${q.conceptTag}</span>
+              </div>
+              <p class="text-sm font-bold text-slate-900 mb-3">${q.prompt}</p>
+              <div class="space-y-2 mb-3.5">${optsHtml}</div>
+              <div class="pt-3 border-t border-slate-200">
+                <div class="text-xs font-extrabold text-indigo-900 mb-2">재검증 정답 확신도 (필수)</div>
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">${confHtml}</div>
+              </div>
+            </div>`;
+        })
+        .join('');
+
+      container.querySelectorAll('input[type="radio"]').forEach((input) => {
+        input.addEventListener('change', (e) => {
+          if (e.target.name.startsWith('retest_ans_')) {
+            const qId = e.target.name.replace('retest_ans_', '');
+            state.retestAnswers[qId] = Number(e.target.value);
+          } else if (e.target.name.startsWith('retest_conf_')) {
+            const qId = e.target.name.replace('retest_conf_', '');
+            state.retestConfidences[qId] = Number(e.target.value);
+          }
+          document.getElementById('stage3-validation-msg').classList.add('hidden');
+          renderStage3Retest();
+        });
+      });
+
+      updateRatioLabels();
+    }
+
+    function updateRatioLabels() {
+      const retrieval = Number(document.getElementById('reflection-ratio-slider').value);
+      const read = 100 - retrieval;
+      state.retrievalRatio = retrieval;
+      document.getElementById('ratio-read-label').textContent = `📖 전공 서적 읽기: ${read}%`;
+      document.getElementById('ratio-retrieval-label').textContent = `🧠 백지 인출 복습: ${retrieval}%`;
+    }
+
+    function renderStage3FinalDashboard() {
+      const totalQ = state.quizQuestions.length || 4;
+      let stage2Correct = 0;
+      state.quizQuestions.forEach((q) => {
+        if (state.quizAnswers[q.id] === q.answerIndex) stage2Correct += 1;
+      });
+      const beforeActual = Math.round((stage2Correct / totalQ) * 100);
+      const beforeGap = Math.abs(beforeActual - state.preConfidence);
+
+      const totalRetest = state.retestQuestions.length || 2;
+      let retestCorrect = 0;
+      state.retestQuestions.forEach((q) => {
+        if (state.retestAnswers[q.id] === q.answerIndex) retestCorrect += 1;
+      });
+      const afterActual = Math.round((retestCorrect / totalRetest) * 100);
+      const afterGap = Math.abs(afterActual - state.postConfidence);
+
+      state.retestSubmitted = true;
+      state.reflectionIllusion = document.getElementById('reflection-illusion').value.trim();
+      updateRatioLabels();
+
+      const dash = document.getElementById('stage3-final-dashboard');
+      dash.classList.remove('hidden');
+
+      document.getElementById('before-gap-pill').textContent = `절대 오차 ${beforeGap}%p`;
+      document.getElementById('bar-before-pred-txt').textContent = `${state.preConfidence}%`;
+      document.getElementById('bar-before-pred').style.width = `${state.preConfidence}%`;
+      document.getElementById('bar-before-act-txt').textContent = `${beforeActual}%`;
+      document.getElementById('bar-before-act').style.width = `${beforeActual}%`;
+
+      document.getElementById('after-gap-pill').textContent = `절대 오차 ${afterGap}%p`;
+      document.getElementById('bar-after-pred-txt').textContent = `${state.postConfidence}%`;
+      document.getElementById('bar-after-pred').style.width = `${state.postConfidence}%`;
+      document.getElementById('bar-after-act-txt').textContent = `${afterActual}%`;
+      document.getElementById('bar-after-act').style.width = `${afterActual}%`;
+      document.getElementById('after-retest-detail').textContent = `미니 검증 ${totalRetest}문항 중 ${retestCorrect}문항 정답`;
+
+      const badge = document.getElementById('final-improvement-badge');
+      if (afterGap < beforeGap) {
+        badge.textContent = `메타인지 오차 ${beforeGap - afterGap}%p 감소 달성!`;
+        badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-emerald-100 text-emerald-800 border border-emerald-200 self-start sm:self-auto';
+      } else if (afterGap === beforeGap) {
+        badge.textContent = `절대 오차 ${afterGap}%p 유지 · 재검증 완료`;
+        badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-teal-100 text-teal-800 border border-teal-200 self-start sm:self-auto';
+      } else {
+        badge.textContent = `오차 ${afterGap - beforeGap}%p 변화 · 추가 인출 권장`;
+        badge.className = 'px-3.5 py-1.5 rounded-full text-xs font-extrabold bg-amber-100 text-amber-800 border border-amber-200 self-start sm:self-auto';
+      }
+
+      const readPct = 100 - state.retrievalRatio;
+      document.getElementById('final-ratio-badge').textContent = `읽기 ${readPct}% : 백지 인출 ${state.retrievalRatio}%`;
+
+      const reflectionSummary = state.reflectionIllusion
+        ? `<strong>나의 성찰 기록:</strong> ${state.reflectionIllusion}`
+        : `<strong>나의 성찰 기록:</strong> [${state.topicTitle}] 단원에서 익숙함과 실제 인출 능력의 차이를 점검하고, 핵심 기전 흐름을 다시 확인했습니다.`;
+
+      const coachingSummary =
+        state.retrievalRatio >= 50
+          ? `<strong>AI 학습 계획 코칭:</strong> 백지 인출 복습 비중을 <strong>${state.retrievalRatio}%</strong>로 설정한 것은 매우 효과적입니다. 다음 학습에서도 읽은 직후 3분간 핵심 기전 화살표를 먼저 적어본 뒤 교재를 대조해 보세요.`
+          : `<strong>AI 학습 계획 코칭:</strong> 현재 백지 인출 비중이 <strong>${state.retrievalRatio}%</strong>입니다. 전공 서적 읽기 비중이 높을수록 익숙함의 착각이 생기기 쉬우므로, 인출 복습 비중을 50% 이상으로 높여 보는 것을 권장합니다.`;
+
+      document.getElementById('final-reflection-text').innerHTML = reflectionSummary;
+      document.getElementById('final-coaching-text').innerHTML = coachingSummary;
+
+      dash.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
+
+    // =========================================================================
+    // 8. 시연용 자동 응답 & 전체 초기화
+    // =========================================================================
+    function runDemoAutoFill() {
+      // 1단계 자동 응답 (일부 고평가로 착각 유도)
+      const qIds = state.surveyQuestions.map((q) => q.id);
+      const demoScores = [4, 4, 2, 2, 3]; // 총 15점 (중메타인지군)
+      qIds.forEach((id, i) => {
+        state.surveyAnswers[id] = demoScores[i] ?? 3;
+      });
+      state.preConfidence = 85;
+      document.getElementById('pre-confidence-slider').value = 85;
+      document.getElementById('pre-confidence-display').textContent = '85%';
+      document.getElementById('stage1-validation-msg').classList.add('hidden');
+      renderSurveyQuestions();
+      renderStage1Result();
+
+      // 2단계 이동 및 자동 응답(고확신 오답 포함하여 캘리브레이션 오차 시연)
+      setStage(2);
+      renderStage2Quiz();
+
+      state.quizQuestions.forEach((q, idx) => {
+        if (idx === 0) {
+          // 1번 문항: 100% 확신했으나 오답 -> 위험 착각 시연
+          const wrongIdx = (q.answerIndex + 1) % q.options.length;
+          state.quizAnswers[q.id] = wrongIdx;
+          state.quizConfidences[q.id] = 100;
+        } else if (idx === 1) {
+          // 2번 문항: 정답 + 100% 확신
+          state.quizAnswers[q.id] = q.answerIndex;
+          state.quizConfidences[q.id] = 100;
+        } else {
+          // 3~4번 문항: 오답 + 낮은 확신
+          const wrongIdx = (q.answerIndex + 1) % q.options.length;
+          state.quizAnswers[q.id] = wrongIdx;
+          state.quizConfidences[q.id] = 50;
+        }
+      });
+      renderStage2Quiz();
+      evaluateStage2Quiz();
+
+      // 3단계 값도 미리 채워두기
+      state.postConfidence = 75;
+      document.getElementById('post-confidence-slider').value = 75;
+      document.getElementById('post-confidence-display').textContent = '75%';
+      document.getElementById('reflection-illusion').value =
+        `[${state.topicTitle}] 단원에서 눈으로 봤을 때 익숙하다고 느낀 부분과 실제 문제에서 정확히 인출해 내는 것 사이에 차이가 있음을 확인했고, 핵심 기전 흐름을 순서대로 정리했습니다.`;
+      document.getElementById('reflection-ratio-slider').value = 60;
+      updateRatioLabels();
+
+      showToast('시연용 자동 응답이 1~2단계에 반영되었습니다. AI 오답 노트와 캘리브레이션 결과를 확인해 보세요.');
+    }
+
+    function resetAll() {
+      state.activeSampleKey = 'muscle';
+      state.textbookText = SAMPLES.muscle.text;
+      state.preConfidence = 80;
+      state.postConfidence = 85;
+      state.retrievalRatio = 60;
+      state.reflectionIllusion = '';
+
+      document.getElementById('textbook-input').value = state.textbookText;
+      document.getElementById('pre-confidence-slider').value = state.preConfidence;
+      document.getElementById('pre-confidence-display').textContent = `${state.preConfidence}%`;
+      document.getElementById('post-confidence-slider').value = state.postConfidence;
+      document.getElementById('post-confidence-display').textContent = `${state.postConfidence}%`;
+      document.getElementById('reflection-illusion').value = '';
+      document.getElementById('reflection-ratio-slider').value = state.retrievalRatio;
+
+      updateCharCount();
+      updateSampleButtonStyles();
+      applyTextbookAnalysis(buildCuratedPackage('muscle'), false);
+      setStage(1);
+      showToast('학습 시뮬레이터가 초기 상태로 재설정되었습니다.');
+    }
+
+    // =========================================================================
+    // 9. 이벤트 바인딩 및 초기 실행
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('textbook-input').value = state.textbookText;
+      updateCharCount();
+      updateSampleButtonStyles();
+      applyTextbookAnalysis(buildCuratedPackage('muscle'), false);
+      setStage(1);
+
+      // 상단 스텝 내비게이션
+      document.querySelectorAll('.step-nav-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const target = Number(btn.dataset.stepNav);
+          if (target === 2 && !state.diagScore) {
+            showToast('먼저 1단계에서 진단 문항을 제출해 주세요.', 'warn');
+            return;
+          }
+          if (target === 2) {
+            if (!state.quizQuestions.length) renderStage2Quiz();
+            setStage(2);
+          } else if (target === 3) {
+            if (!state.retestQuestions.length) {
+              const analyzed = analyzeCustomTextbook(state.textbookText);
+              state.retestQuestions = analyzed.retestQuestions;
+            }
+            renderStage3Retest();
+            setStage(3);
+          } else {
+            setStage(1);
+          }
+        });
+      });
+
+      // 샘플 버튼 1 & 2
+      document.getElementById('btn-sample-muscle').addEventListener('click', () => {
+        state.activeSampleKey = 'muscle';
+        state.textbookText = SAMPLES.muscle.text;
+        document.getElementById('textbook-input').value = state.textbookText;
+        updateCharCount();
+        updateSampleButtonStyles();
+        applyTextbookAnalysis(buildCuratedPackage('muscle'), false);
+        showToast('샘플1 [근육의 구조와 기능] 교재를 불러왔습니다.');
+      });
+
+      document.getElementById('btn-sample-hf').addEventListener('click', () => {
+        state.activeSampleKey = 'hf';
+        state.textbookText = SAMPLES.hf.text;
+        document.getElementById('textbook-input').value = state.textbookText;
+        updateCharCount();
+        updateSampleButtonStyles();
+        applyTextbookAnalysis(buildCuratedPackage('hf'), false);
+        showToast('샘플2 [좌심부전과 우심부전 병태생리] 교재를 불러왔습니다.');
+      });
+
+      // 텍스트 입력 글자 수 & 자유 입력 표시
+      document.getElementById('textbook-input').addEventListener('input', (e) => {
+        state.textbookText = e.target.value;
+        updateCharCount();
+        if (state.textbookText !== SAMPLES.muscle.text && state.textbookText !== SAMPLES.hf.text) {
+          state.activeSampleKey = 'custom';
+          updateSampleButtonStyles();
+        }
+      });
+
+      // AI 교재 분석 및 진단 문항 생성 버튼
+      document.getElementById('btn-analyze-textbook').addEventListener('click', () => {
+        const text = document.getElementById('textbook-input').value.trim();
+        state.textbookText = text;
+        if (!text) {
+          showToast('교재 본문이 비어 있어 기본 샘플 [근육의 구조와 기능]으로 구성했습니다.', 'warn');
+          state.activeSampleKey = 'muscle';
+          state.textbookText = SAMPLES.muscle.text;
+          document.getElementById('textbook-input').value = state.textbookText;
+          updateCharCount();
+          updateSampleButtonStyles();
+          applyTextbookAnalysis(buildCuratedPackage('muscle'), false);
+          return;
+        }
+        const analyzed = analyzeCustomTextbook(text);
+        const isCurated =
+          state.activeSampleKey === 'muscle' ||
+          state.activeSampleKey === 'hf' ||
+          analyzed.title === SAMPLES.muscle.title ||
+          analyzed.title === SAMPLES.hf.title;
+        applyTextbookAnalysis(analyzed, !isCurated);
+        showToast(`"${analyzed.title}" 교재 기준으로 핵심 개념과 진단 문항을 생성했습니다.`);
+      });
+
+      // 사전 예상 정답률 슬라이더
+      document.getElementById('pre-confidence-slider').addEventListener('input', (e) => {
+        state.preConfidence = Number(e.target.value);
+        document.getElementById('pre-confidence-display').textContent = `${state.preConfidence}%`;
+      });
+
+      // 1단계 진단 제출
+      document.getElementById('btn-submit-stage1').addEventListener('click', () => {
+        const allAnswered = state.surveyQuestions.every((q) => Number.isInteger(state.surveyAnswers[q.id]));
+        if (!allAnswered) {
+          document.getElementById('stage1-validation-msg').classList.remove('hidden');
+          showToast('5개의 개념 맞춤형 진단 문항에 모두 응답해 주세요.', 'warn');
+          return;
+        }
+        document.getElementById('stage1-validation-msg').classList.add('hidden');
+        renderStage1Result();
+        document.getElementById('stage1-result-card').scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+        showToast('사전 메타인지 진단이 완료되었습니다.');
+      });
+
+      // 시연용 난이도 수동 전환
+      document.getElementById('override-tier-select').addEventListener('change', (e) => {
+        renderStage1Result(e.target.value);
+        showToast('배정 난이도를 수동으로 변경했습니다.');
+      });
+
+      // 1단계 -> 2단계 이동
+      document.getElementById('btn-go-stage2').addEventListener('click', () => {
+        if (!state.diagScore) {
+          const allAnswered = state.surveyQuestions.every((q) => Number.isInteger(state.surveyAnswers[q.id]));
+          if (!allAnswered) {
+            showToast('먼저 5개 진단 문항을 모두 선택해 주세요.', 'warn');
+            return;
+          }
+          renderStage1Result();
+        }
+        renderStage2Quiz();
+        setStage(2);
+      });
+
+      // 2단계 답안 제출
+      document.getElementById('btn-submit-stage2').addEventListener('click', () => {
+        const complete = state.quizQuestions.every(
+          (q) => Number.isInteger(state.quizAnswers[q.id]) && Number.isInteger(state.quizConfidences[q.id])
+        );
+        if (!complete) {
+          document.getElementById('stage2-validation-msg').classList.remove('hidden');
+          showToast('4문항의 정답과 확신도를 모두 선택해 주세요.', 'warn');
+          return;
+        }
+        document.getElementById('stage2-validation-msg').classList.add('hidden');
+        evaluateStage2Quiz();
+      });
+
+      // 2단계 -> 3단계 이동
+      document.getElementById('btn-go-stage3').addEventListener('click', () => {
+        if (!state.retestQuestions.length) {
+          const analyzed = analyzeCustomTextbook(state.textbookText);
+          state.retestQuestions = analyzed.retestQuestions;
+        }
+        renderStage3Retest();
+        setStage(3);
+      });
+
+      // 3단계 슬라이더들
+      document.getElementById('post-confidence-slider').addEventListener('input', (e) => {
+        state.postConfidence = Number(e.target.value);
+        document.getElementById('post-confidence-display').textContent = `${state.postConfidence}%`;
+      });
+
+      document.getElementById('reflection-ratio-slider').addEventListener('input', updateRatioLabels);
+
+      // 3단계 최종 제출
+      document.getElementById('btn-submit-stage3').addEventListener('click', () => {
+        const complete = state.retestQuestions.every(
+          (q) => Number.isInteger(state.retestAnswers[q.id]) && Number.isInteger(state.retestConfidences[q.id])
+        );
+        if (!complete) {
+          document.getElementById('stage3-validation-msg').classList.remove('hidden');
+          showToast('미니 검증 2문항의 답안과 확신도를 모두 선택해 주세요.', 'warn');
+          return;
+        }
+        document.getElementById('stage3-validation-msg').classList.add('hidden');
+        renderStage3FinalDashboard();
+        showToast('최종 메타인지 변화 리포트가 생성되었습니다.');
+      });
+
+      // 3단계 하단 버튼
+      document.getElementById('btn-back-to-stage1').addEventListener('click', () => {
+        setStage(1);
+      });
+      document.getElementById('btn-finish-reset').addEventListener('click', resetAll);
+
+      // 헤더 시연용 자동 응답 & 초기화
+      document.getElementById('btn-demo-fill').addEventListener('click', runDemoAutoFill);
+      document.getElementById('btn-reset-all').addEventListener('click', resetAll);
+    });
+  </script>
+</body>
+</html>
